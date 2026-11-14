@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { DashboardCard, LoadingState, ErrorState } from "@/components/admin/dashboard-card";
 import { Icon } from "@/components/ui/icon";
-import { FormAlert } from "@/components/admin/ui";
+import { AiGenerate, FormAlert } from "@/components/admin/ui";
 import { AdminApiError, readContent, updateContent } from "@/lib/admin";
 import { Input, TextArea } from "@heroui/react";
 
@@ -145,6 +145,23 @@ export default function FooterManagementPage() {
       </div>
 
       <div className="space-y-6">
+        <AiGenerate
+          entity="footer"
+          label="Footer"
+          current={footer}
+          disabled={saving}
+          onApply={(fields) => {
+            if (typeof fields.tagline === "string") update("tagline", fields.tagline);
+            if (typeof fields.description === "string") update("description", fields.description);
+            if (typeof fields.navigationHeading === "string") update("navigationHeading", fields.navigationHeading);
+            if (typeof fields.elsewhereHeading === "string") update("elsewhereHeading", fields.elsewhereHeading);
+            if (typeof fields.resumeLabel === "string") update("resumeLabel", fields.resumeLabel);
+            if (typeof fields.ctaLabel === "string") update("ctaLabel", fields.ctaLabel);
+            if (typeof fields.copyright === "string") update("copyright", fields.copyright);
+            if (typeof fields.builtWith === "string") update("builtWith", fields.builtWith);
+            if (Array.isArray(fields.stack)) update("stack", fields.stack.map(String));
+          }}
+        />
         <DashboardCard icon="Type" title="Brand & Tagline" description="Shown under the logo">
           <div className="space-y-4">
             <Field label="Tagline" description='Default: "Full-Stack Developer"'>

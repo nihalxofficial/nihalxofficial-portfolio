@@ -1,7 +1,8 @@
 import { betterAuth } from "better-auth";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId, type Document, type Filter } from "mongodb";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
+import nodemailer from "nodemailer";
 
 const mongoUri =
   process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/nihalxofficial";
@@ -31,6 +32,54 @@ if (!secret) {
   );
 }
 
+let transporter: nodemailer.Transporter | null = null;
+
+/** SMTP transport for account mail, or null when SMTP is not configured. */
+function getMailer(): nodemailer.Transporter | null {
+  const host = process.env.SMTP_HOST;
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASSWORD;
+  if (!host || !user || !pass) return null;
+
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      host,
+      port: Number(process.env.SMTP_PORT || 587),
+      secure: process.env.SMTP_SECURE === "true",
+      auth: { user, pass },
+    });
+  }
+  return transporter;
+}
+
+const isAllowlisted = (email?: string | null) =>
+  Boolean(email) && adminEmails.includes(String(email).toLowerCase());
+
+function escapeHtml(value: string) {
+  const entities: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  };
+  return value.replace(/[&<>"']/g, (char) => entities[char] ?? char);
+}
+
+/**
+ * Turns the allowlist entry into an actual admin role — but only after the
+ * address has been verified, which is what proves the account owns it.
+ */
+async function promoteVerifiedAdmin(userId: string) {
+  const filter = (ObjectId.isValid(userId)
+    ? { _id: new ObjectId(userId) }
+    : { _id: userId }) as Filter<Document>;
+
+  await db
+    .collection("user")
+    .updateOne(filter, { $set: { role: "admin", roles: ["admin"], activeRole: "admin" } });
+}
+
 export const auth = betterAuth({
   baseURL:
     process.env.BETTER_AUTH_URL ||
@@ -45,20 +94,72 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          const email = (user.email || "").toLowerCase();
-          const isAdmin = adminEmails.includes(email);
+          // A fresh email/password signup never gets the admin role: anyone can
+          // type an allowlisted address, so ownership is proven by verifying it
+          // (see afterEmailVerification). OAuth providers report a verified
+          // email, so those accounts are trusted at creation.
+          const isVerifiedAdmin =
+            user.emailVerified === true && isAllowlisted(user.email);
           return {
             data: {
               ...user,
-              role: isAdmin ? "admin" : user.role || "user",
+              role: isVerifiedAdmin ? "admin" : user.role || "user",
             },
           };
         },
       },
     },
   },
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: true,
+    expiresIn: 60 * 60,
+    async sendVerificationEmail({ user, url }) {
+      const mailer = getMailer();
+      const subject = "Verify your email address";
+      const text = [
+        `Hi ${user.name || "there"},`,
+        "",
+        "Confirm this address to activate your portfolio dashboard account:",
+        url,
+        "",
+        "The link expires in one hour. If you did not create this account, ignore this email.",
+      ].join("\n");
+
+      if (!mailer) {
+        if (process.env.NODE_ENV === "production") {
+          throw new Error(
+            "Cannot send the verification email: set SMTP_HOST, SMTP_USER and SMTP_PASSWORD for the dashboard.",
+          );
+        }
+        // Local development without SMTP: print the link rather than creating an
+        // account that can never be verified.
+        console.info(`[auth] verification link for ${user.email}: ${url}`);
+        return;
+      }
+
+      await mailer.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: user.email,
+        subject,
+        text,
+        html: [
+          `<p>Hi ${escapeHtml(user.name || "there")},</p>`,
+          "<p>Confirm this address to activate your portfolio dashboard account.</p>",
+          `<p><a href="${escapeHtml(url)}">Verify email</a></p>`,
+          "<p>The link expires in one hour. If you did not create this account, ignore this email.</p>",
+        ].join(""),
+      });
+    },
+    async afterEmailVerification(user) {
+      if (isAllowlisted(user.email)) await promoteVerifiedAdmin(user.id);
+    },
+  },
   emailAndPassword: {
     enabled: true,
+    // No session is issued until the address is confirmed, so an unverified
+    // signup can never reach the dashboard.
+    requireEmailVerification: true,
   },
   socialProviders: {
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -101,4 +202,3 @@ export const auth = betterAuth({
     },
   },
 });
-

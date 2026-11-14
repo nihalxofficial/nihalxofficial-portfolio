@@ -13,6 +13,7 @@ import {
 import { adminHref } from "@/lib/admin-routes";
 import { mapEmbedUrl } from "@/lib/map";
 import type { SiteSettings, SocialLink } from "@/lib/types";
+import { AiGenerate } from "@/components/admin/ui";
 
 /**
  * Contact & homepage components.
@@ -269,6 +270,20 @@ export default function SiteSettingsPage() {
             {saving ? "Saving…" : "Save contact"}
           </button>
         </div>
+
+        <AiGenerate
+          entity="contact"
+          label="Contact"
+          current={contact}
+          disabled={saving}
+          className="mt-4"
+          onApply={(fields) => {
+            if (typeof fields.email === "string") patchContact("email", fields.email);
+            if (typeof fields.phone === "string") patchContact("phone", fields.phone);
+            if (typeof fields.location === "string") patchContact("location", fields.location);
+            if (typeof fields.availability === "string") patchContact("availability", fields.availability);
+          }}
+        />
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <MapField

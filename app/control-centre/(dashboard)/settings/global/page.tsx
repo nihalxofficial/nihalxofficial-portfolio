@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { DashboardCard, LoadingState, ErrorState } from "@/components/admin/dashboard-card";
 import { Icon } from "@/components/ui/icon";
 import { AdminApiError, readContent, updateContent } from "@/lib/admin";
-import { FormAlert } from "@/components/admin/ui";
+import { AiGenerate, FormAlert } from "@/components/admin/ui";
 import { Input, TextArea } from "@heroui/react";
 
 interface GlobalSettings {
@@ -123,6 +123,18 @@ export default function GlobalSettingsPage() {
       </div>
 
       <div className="space-y-6">
+        <AiGenerate
+          entity="siteSettings"
+          label="Site settings"
+          current={settings}
+          disabled={saving}
+          onApply={(fields) => {
+            if (typeof fields.siteName === "string") updateField("siteName", fields.siteName);
+            if (typeof fields.metaTitle === "string") updateField("metaTitle", fields.metaTitle);
+            if (typeof fields.metaDescription === "string") updateField("metaDescription", fields.metaDescription);
+            if (Array.isArray(fields.keywords)) updateField("keywords", fields.keywords.map(String));
+          }}
+        />
         {/* Site Information */}
         <DashboardCard icon="Globe" title="Site Information" description="Basic site details and branding">
           <div className="space-y-4">

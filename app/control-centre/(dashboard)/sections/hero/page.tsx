@@ -13,6 +13,7 @@ import {
 } from "@/lib/admin";
 import { Input, Switch, TextArea } from "@heroui/react";
 import { uploadImageFile } from "@/components/admin/settings/settings-utils";
+import { AiGenerate } from "@/components/admin/ui";
 
 interface HeroSection {
   _id: string;
@@ -198,6 +199,19 @@ export default function HeroManagementPage() {
       </div>
 
       <div className="space-y-6">
+        <AiGenerate
+          entity="hero"
+          label="Hero"
+          current={hero}
+          disabled={saving}
+          onApply={(fields) => {
+            for (const [key, value] of Object.entries(fields)) {
+              if (key === "availabilityLabel") updateField("availability.label", value);
+              else if (key === "rotatorLines") updateField("rotator.lines", value);
+              else updateField(key, value);
+            }
+          }}
+        />
         <DashboardCard icon="User" title="Basic Information" description="Greeting, name, and role">
           <div className="space-y-4">
             <Field label="Greeting"><Input placeholder="Hello, I'm" value={hero.greeting} onChange={(e) => updateField("greeting", e.target.value)} className={inputCls} /></Field>

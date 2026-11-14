@@ -5,7 +5,7 @@ import { DashboardCard, LoadingState, ErrorState, EmptyState } from "@/component
 import { Icon } from "@/components/ui/icon";
 import { listContent, createContent, updateContent, deleteContent } from "@/lib/admin";
 import { Input, Switch, TextArea } from "@heroui/react";
-import { FormAlert, useConfirm } from "@/components/admin/ui";
+import { AiGenerate, FormAlert, useConfirm } from "@/components/admin/ui";
 
 interface Education {
   _id: string;
@@ -113,6 +113,13 @@ export default function EducationManagerPage() {
       {(creating || editing) && (
         <DashboardCard className="mb-6" icon="Edit" title={editing ? "Edit Education" : "Add Education"}>
           <div className="space-y-4">
+            <AiGenerate
+              entity="education"
+              label="Education"
+              current={formData}
+              disabled={saving}
+              onApply={(fields) => setFormData((prev) => ({ ...prev, ...fields }))}
+            />
             {[
               { label: "Degree", key: "degree", placeholder: "Bachelor of Science, Master's, PhD" },
               { label: "Institution", key: "institution", placeholder: "University of California, MIT" },

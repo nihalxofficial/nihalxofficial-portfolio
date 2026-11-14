@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { AiFill } from "@/components/admin/ai-fill";
 import { FieldGrid, type FieldErrors } from "@/components/admin/field-control";
-import { ConfirmDialog } from "@/components/admin/ui";
+import { AiGenerate, ConfirmDialog } from "@/components/admin/ui";
 import { Icon } from "@/components/ui/icon";
 import {
+  AI_ENTITY_BY_CONTENT_KEY,
   AdminApiError,
   createContent,
   deleteContent,
@@ -104,7 +104,6 @@ interface EntityFormProps {
   busy: boolean;
   errors: FieldErrors;
   submitLabel: string;
-  showAi: boolean;
   onSubmit: (values: Record<string, unknown>) => void;
   onCancel: () => void;
   /** Reports whether the working copy differs from `initial`, for unsaved warnings. */
@@ -117,7 +116,6 @@ function EntityForm({
   busy,
   errors,
   submitLabel,
-  showAi,
   onSubmit,
   onCancel,
   onDirtyChange,
@@ -139,15 +137,18 @@ function EntityForm({
     onSubmit(stripMeta(values));
   }
 
+  // Only entities the writing assistant knows about get the Generate field.
+  const aiEntity = AI_ENTITY_BY_CONTENT_KEY[type.key];
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {showAi ? (
-        <AiFill
-          entity={type.key}
+      {aiEntity ? (
+        <AiGenerate
+          entity={aiEntity}
           label={type.label}
           current={stripMeta(values)}
           disabled={busy}
-          onFill={(fields, missingRequired) => {
+          onApply={(fields, missingRequired) => {
             setValues((previous) => ({ ...previous, ...fields }));
             setMissing(missingRequired);
           }}
@@ -294,7 +295,6 @@ function SingletonEditor({
           busy={busy}
           errors={errors}
           submitLabel="Save changes"
-          showAi
           onDirtyChange={onDirtyChange}
           onSubmit={(values) => void save(values)}
           onCancel={() => setNonce((value) => value + 1)}
@@ -636,7 +636,6 @@ function CollectionEditor({
                 busy={busy}
                 errors={errors}
                 submitLabel={draft.mode === "create" ? "Create record" : "Save changes"}
-                showAi
                 onDirtyChange={onDirtyChange}
                 onSubmit={(values) => void save(values)}
                 onCancel={() => setDraft(null)}

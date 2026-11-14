@@ -5,7 +5,7 @@ import { DashboardCard, LoadingState, ErrorState, EmptyState } from "@/component
 import { Icon } from "@/components/ui/icon";
 import { listContent, createContent, updateContent, deleteContent } from "@/lib/admin";
 import { Input, Switch } from "@heroui/react";
-import { FormAlert, useConfirm } from "@/components/admin/ui";
+import { AiGenerate, FormAlert, useConfirm } from "@/components/admin/ui";
 
 interface Certification {
   _id: string;
@@ -115,6 +115,13 @@ export default function CertificationsManagerPage() {
       {(creating || editing) && (
         <DashboardCard className="mb-6" icon="Edit" title={editing ? "Edit Certification" : "Add Certification"}>
           <div className="space-y-4">
+            <AiGenerate
+              entity="certification"
+              label="Certification"
+              current={formData}
+              disabled={saving}
+              onApply={(fields) => setFormData((prev) => ({ ...prev, ...fields }))}
+            />
             {[
               { label: "Title", key: "title", placeholder: "AWS Certified Solutions Architect" },
               { label: "Issuer", key: "issuer", placeholder: "Amazon Web Services" },

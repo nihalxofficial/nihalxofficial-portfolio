@@ -5,7 +5,7 @@ import { DashboardCard, LoadingState, ErrorState } from "@/components/admin/dash
 import { Icon } from "@/components/ui/icon";
 import { updateContent, listContent } from "@/lib/admin";
 import { loadSettings } from "@/components/admin/settings/settings-utils";
-import { FormAlert } from "@/components/admin/ui";
+import { AiGenerate, FormAlert } from "@/components/admin/ui";
 import { Input, Switch } from "@heroui/react";
 
 interface SocialLink {
@@ -160,6 +160,17 @@ export default function ContactManagementPage() {
       </div>
 
       <div className="space-y-6">
+        <AiGenerate
+          entity="contact"
+          label="Contact"
+          current={data.contact ?? {}}
+          disabled={saving}
+          onApply={(fields) => {
+            for (const [key, value] of Object.entries(fields)) {
+              if (typeof value === "string") updateContact(key, value);
+            }
+          }}
+        />
         {/* Contact Details */}
         <DashboardCard icon="Mail" title="Contact Details" description="Your contact information shown to visitors">
           <div className="grid gap-4 sm:grid-cols-2">

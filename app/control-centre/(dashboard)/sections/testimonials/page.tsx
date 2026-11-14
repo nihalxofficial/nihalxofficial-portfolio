@@ -5,7 +5,7 @@ import { DashboardCard, LoadingState, ErrorState, EmptyState } from "@/component
 import { Icon } from "@/components/ui/icon";
 import { listContent, createContent, updateContent, deleteContent } from "@/lib/admin";
 import { Input, Switch, TextArea } from "@heroui/react";
-import { FormAlert, useConfirm } from "@/components/admin/ui";
+import { AiGenerate, FormAlert, useConfirm } from "@/components/admin/ui";
 
 interface Testimonial {
   _id: string;
@@ -123,6 +123,13 @@ export default function TestimonialsManagerPage() {
       {(creating || editing) && (
         <DashboardCard className="mb-6" icon="Edit" title={editing ? "Edit Testimonial" : "Add Testimonial"}>
           <div className="space-y-4">
+            <AiGenerate
+              entity="testimonial"
+              label="Testimonial"
+              current={formData}
+              disabled={saving}
+              onApply={(fields) => setFormData((prev) => ({ ...prev, ...fields }))}
+            />
             <div className="space-y-1">
               <label className={labelCls}>Name</label>
               <Input type="text" className={inputCls} placeholder="John Smith" value={formData.name || ""}

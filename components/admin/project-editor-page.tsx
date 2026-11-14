@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { DashboardCard } from "@/components/admin/dashboard-card";
-import { CmsSwitch } from "@/components/admin/ui";
+import { AiGenerate, CmsSwitch } from "@/components/admin/ui";
 import { Icon } from "@/components/ui/icon";
 import { createContent } from "@/lib/admin";
 import { uploadImageFile } from "@/components/admin/settings/settings-utils";
@@ -140,6 +140,22 @@ export function ProjectAddPage() {
     }
   }
 
+  /** Spreads the AI draft over the individual form fields. */
+  function applyAiFields(fields: Record<string, unknown>) {
+    const text = (key: string): string => (typeof fields[key] === "string" ? fields[key] : "");
+    if (typeof fields.title === "string") handleTitleChange(fields.title);
+    if (typeof fields.slug === "string") setSlug(fields.slug);
+    if (typeof fields.category === "string" && CATEGORIES.includes(fields.category)) setCategory(fields.category);
+    setShortDescription(text("shortDescription"));
+    setDescription(text("description"));
+    setLiveUrl(text("liveUrl"));
+    setSourceUrl(text("sourceUrl"));
+    setChallenges(text("challenges"));
+    setImprovements(text("improvements"));
+    if (Array.isArray(fields.techStack)) setTechStack(fields.techStack.map(String));
+    if (Array.isArray(fields.features)) setFeatures(fields.features.map(String));
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
@@ -237,6 +253,13 @@ export function ProjectAddPage() {
           <span>{error}</span>
         </div>
       )}
+
+      <AiGenerate
+        entity="project"
+        label="Project"
+        disabled={saving}
+        onApply={(fields) => applyAiFields(fields)}
+      />
 
       {/* Grid: Left Column (Core Info) & Right Column (Assets & Links) */}
       <div className="grid gap-6 lg:grid-cols-3">

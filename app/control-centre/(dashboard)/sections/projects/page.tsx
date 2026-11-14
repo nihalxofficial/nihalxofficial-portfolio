@@ -6,7 +6,7 @@ import { DashboardCard, LoadingState, ErrorState, EmptyState } from "@/component
 import { Icon } from "@/components/ui/icon";
 import { listContent, createContent, updateContent, deleteContent } from "@/lib/admin";
 import { Input, ListBoxItem, Select, Switch, TextArea } from "@heroui/react";
-import { FormAlert, useConfirm } from "@/components/admin/ui";
+import { AiGenerate, FormAlert, useConfirm } from "@/components/admin/ui";
 
 interface Project {
   _id: string;
@@ -237,6 +237,18 @@ export default function ProjectsManagerPage() {
       {/* Create/Edit Form */}
       {(creating || editing) && (
         <div className="mb-6 space-y-6">
+          <AiGenerate
+            entity="project"
+            label="Project"
+            current={formData}
+            disabled={saving}
+            onApply={(fields) => {
+              // The category select only accepts the fixed list below.
+              const safe = { ...fields };
+              if (safe.category && !CATEGORIES.includes(String(safe.category))) delete safe.category;
+              setFormData((prev) => ({ ...prev, ...safe }));
+            }}
+          />
           {/* Basic Info */}
           <DashboardCard icon="FileText" title="Basic Information">
             <div className="space-y-4">

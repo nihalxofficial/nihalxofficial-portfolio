@@ -5,7 +5,7 @@ import { DashboardCard, LoadingState, ErrorState, EmptyState } from "@/component
 import { Icon } from "@/components/ui/icon";
 import { listContent, createContent, updateContent, deleteContent } from "@/lib/admin";
 import { Input, Switch, TextArea } from "@heroui/react";
-import { FormAlert, useConfirm } from "@/components/admin/ui";
+import { AiGenerate, FormAlert, useConfirm } from "@/components/admin/ui";
 
 interface Statistic {
   _id: string;
@@ -126,6 +126,13 @@ export default function StatisticsManagerPage() {
       {(creating || editing) && (
         <DashboardCard className="mb-6" icon="Edit" title={editing ? "Edit Statistic" : "Add Statistic"}>
           <div className="space-y-4">
+            <AiGenerate
+              entity="statistic"
+              label="Statistic"
+              current={formData}
+              disabled={saving}
+              onApply={(fields) => setFormData((prev) => ({ ...prev, ...fields }))}
+            />
             <div className="space-y-1">
               <label className={labelCls}>Value</label>
               <Input type="text" className={inputCls} placeholder="5+, 100%, 50K+" value={formData.value || ""}

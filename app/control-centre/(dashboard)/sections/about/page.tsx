@@ -11,7 +11,7 @@ import {
   updateContent,
   type EntityRecord,
 } from "@/lib/admin";
-import { CmsSwitch } from "@/components/admin/ui";
+import { AiGenerate, CmsSwitch } from "@/components/admin/ui";
 
 interface AboutHighlight {
   icon: string;
@@ -229,6 +229,15 @@ export default function AboutManagerPage() {
       </div>
 
       <div className="space-y-6">
+        <AiGenerate
+          entity="about"
+          label="About"
+          current={about}
+          disabled={saving}
+          onApply={(fields) => {
+            for (const [key, value] of Object.entries(fields)) updateField(key, value);
+          }}
+        />
         {/* Basic Info */}
         <DashboardCard icon="User" title="Section Info" description="Label and heading">
           <div className="space-y-4">

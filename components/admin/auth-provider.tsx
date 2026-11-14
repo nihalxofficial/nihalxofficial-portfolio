@@ -35,7 +35,7 @@ interface AuthState {
   error: string;
   configError: string | null;
   signIn: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<boolean>;
   signInWith: (provider: SocialProvider) => Promise<void>;
   signOut: () => Promise<void>;
   clearError: () => void;
@@ -114,9 +114,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       if (res?.error) {
         setError(res.error.message || "Registration failed.");
+        return false;
       }
+      return true;
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Registration failed");
+      return false;
     } finally {
       setSigningIn(false);
     }

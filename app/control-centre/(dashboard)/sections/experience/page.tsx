@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { DashboardCard, LoadingState, ErrorState, EmptyState } from "@/components/admin/dashboard-card";
 import { Icon } from "@/components/ui/icon";
 import { listContent, createContent, updateContent, deleteContent } from "@/lib/admin";
-import { CmsSwitch, FormAlert, useConfirm } from "@/components/admin/ui";
+import { AiGenerate, CmsSwitch, FormAlert, useConfirm } from "@/components/admin/ui";
 
 interface Experience {
   _id: string;
@@ -191,6 +191,13 @@ export default function ExperienceManagerPage() {
       {(creating || editing) && (
         <DashboardCard className="mb-6" icon="Edit" title={editing ? "Edit Experience" : "Add Experience"}>
           <div className="space-y-4">
+            <AiGenerate
+              entity="experience"
+              label="Experience"
+              current={formData}
+              disabled={saving}
+              onApply={(fields) => setFormData((prev) => ({ ...prev, ...fields }))}
+            />
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1">
                 <label className="block text-[12px] font-medium text-muted">Company / Organization</label>

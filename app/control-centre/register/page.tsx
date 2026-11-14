@@ -26,6 +26,7 @@ export default function AdminRegisterPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [mismatch, setMismatch] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     clearError();
@@ -35,7 +36,7 @@ export default function AdminRegisterPage() {
     if (session) router.replace(ADMIN_BASE);
   }, [session, router]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (password !== confirm) {
@@ -44,7 +45,14 @@ export default function AdminRegisterPage() {
     }
 
     setMismatch("");
-    void register(name, email, password);
+    setNotice("");
+
+    // Verification is required before the account can sign in, so the form
+    // confirms the email step instead of dropping the visitor on a dead page.
+    const created = await register(name, email, password);
+    if (created) {
+      setNotice("Account created. Check your inbox for the verification link, then sign in.");
+    }
   }
 
   return (
@@ -145,6 +153,12 @@ export default function AdminRegisterPage() {
             </Button>
 
             <AuthError message={mismatch || error} />
+
+            {notice && (
+              <p className="mono rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[10.5px] leading-relaxed text-emerald-400">
+                {notice}
+              </p>
+            )}
 
             <p className="mono rounded-lg border border-line bg-surface-2/60 px-3 py-2 text-[10.5px] leading-relaxed text-faint">
               Admin roles can be configured via <span className="text-accent">ADMIN_EMAILS</span> in your environment.

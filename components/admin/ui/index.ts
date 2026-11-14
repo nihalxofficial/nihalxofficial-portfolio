@@ -13,3 +13,4 @@ export {
 } from "@/components/admin/ui/confirm-dialog";
 export { CmsSwitch } from "@/components/admin/ui/cms-switch";
 export { FormAlert } from "@/components/admin/ui/form-alert";
+export { AiGenerate } from "@/components/admin/ui/ai-generate";

@@ -250,6 +250,27 @@ export interface FormFillResult {
   model: string;
 }
 
+/**
+ * Registry entity keys (plural, used by the content API) mapped to the
+ * singular keys the AI form-fill endpoint understands. Pages that are not
+ * listed here simply do not show the Generate field.
+ */
+export const AI_ENTITY_BY_CONTENT_KEY: Record<string, string> = {
+  projects: "project",
+  posts: "blog",
+  skills: "skill",
+  services: "service",
+  certifications: "certification",
+  testimonials: "testimonial",
+  statistics: "statistic",
+  experience: "experience",
+  education: "education",
+  hero: "hero",
+  about: "about",
+  settings: "siteSettings",
+  sections: "section",
+};
+
 export async function fillFormWithAi(input: {
   entity: string;
   notes: string;
