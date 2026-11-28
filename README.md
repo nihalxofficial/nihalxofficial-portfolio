@@ -6,8 +6,8 @@ page can be changed from the private dashboard without a deploy.
 
 - Public site — gradient dark/light theme, 9 project case studies, an AI assistant that answers
   for Nihal.
-- Dashboard — hidden route (`/control-centre`), Firebase sign-in with email/password, Google or
-  GitHub plus a server side UID allowlist, generic CRUD for 14 content types, a contact inbox,
+- Dashboard — hidden route (`/control-centre`), Better Auth sign-in with email/password, Google or
+  GitHub plus a role check against MongoDB, generic CRUD for 14 content types, a contact inbox,
   an ImgBB media library, a "Fill with AI" button that drafts any form with Gemini, and a Site
   settings page for theme-aware logos, the favicon and per-section visibility.
 
@@ -21,7 +21,7 @@ page can be changed from the private dashboard without a deploy.
 | Components | HeroUI v3 (`@heroui/react` + `@heroui/styles`) |
 | Theming | `next-themes` with `class` + `data-theme`, dark by default |
 | Motion | Lenis smooth scroll, IntersectionObserver reveals, CSS gradients |
-| Auth (client) | Firebase Web SDK |
+| Auth | Better Auth (MongoDB adapter, sessions + optional JWT) |
 | Data | `lib/api.ts` (server reads) and `lib/admin.ts` (authenticated dashboard) |
 
 ## Design system
@@ -49,7 +49,7 @@ colour, only for the few cases where contrast demands it.
 | `/blog/[slug]` | server, ISR | post body rendered from a small block parser |
 | `/robots.txt`, `/sitemap.xml` | server | disallow the dashboard, add projects and posts |
 | `/control-centre/login` | client | sign in with email/password, Google or GitHub |
-| `/control-centre/register` | client | create a Firebase account (access still needs the allowlist) |
+| `/control-centre/register` | client | create an account; verified allowlisted emails become admin |
 | `/control-centre` | client, gated | overview: counts, latest messages, recent projects |
 | `/control-centre/site-settings` | client, gated | brand logos per theme, favicon, component visibility |
 | `/control-centre/[entity]` | client, gated | generic CRUD (table + drawer, or one form for singletons) |
@@ -85,67 +85,47 @@ lib/
 ├── api.ts                    public reads (server), overridable via API_URL_INTERNAL
 ├── admin.ts                  authenticated admin client
 ├── admin-routes.ts           ADMIN_BASE + adminHref()
-├── firebase.ts               lazy web SDK init
+├── auth.ts                   Better Auth server (MongoDB, email, OAuth)
+├── auth-client.ts            Better Auth browser client
+├── core/                     role + session helpers
 ├── types.ts                  API types
 └── utils.ts                  cn, dates, slugify, bytes, ...
 ```
 
 ## Environment
 
-Create `portfolio/.env.local`:
+Create `portfolio/.env.local` (template: `.env.example`):
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
+| `NEXT_PUBLIC_SITE_URL` | yes | canonical origin: metadata, sitemap, robots **and** Better Auth baseURL |
 | `NEXT_PUBLIC_API_URL` | yes | public API origin, `http://localhost:5000/api/v1` |
-| `NEXT_PUBLIC_SITE_URL` | yes | canonical origin used by metadata, sitemap and robots |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | for dashboard | Firebase Web API key |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | for dashboard | `<project>.firebaseapp.com` |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | for dashboard | Firebase project id |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | for dashboard | Web app id (`1:…:web:…`) |
-| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | no | only needed for push |
-| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | no | only needed for storage |
+| `BETTER_AUTH_SECRET` | yes | signs dashboard sessions (32+ random chars) |
+| `ADMIN_EMAILS` | yes | comma-separated allowlist; a **verified** match becomes `admin` |
+| `MONGODB_URI` / `MONGODB_DATABASE` | yes | same cluster/database the API uses |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | enables the Google button |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | no | enables the GitHub button |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | for signup | sends the verification link |
+| `IMGBB_API_KEY` | no | media uploads from the dashboard |
 | `API_URL_INTERNAL` | Docker only | server-side API origin inside the compose network |
 
-The public site keeps working without any Firebase value; only the dashboard needs them, and the
-login page explains exactly which variables are missing. The API must also list your Firebase
-UID in `ADMIN_UIDS` — the browser is never the authority on who is an admin.
+There is a single public origin. Do not add `BETTER_AUTH_URL` or `NEXT_PUBLIC_APP_URL`: Better Auth
+reads `NEXT_PUBLIC_SITE_URL`, and the API's `FRONTEND_URL` must be the same value (it is the CORS
+origin and the JWT issuer). Never set `NODE_ENV` in `.env.local` — it breaks `next build`.
 
 `API_URL_INTERNAL` exists because a container cannot reach `localhost:5000` of the host:
 server rendering uses the compose service name (`http://api:5000/api/v1`) while the browser
 keeps using the public `NEXT_PUBLIC_API_URL`.
 
-### Where to get the Firebase values
+### Admin access
 
-The six `NEXT_PUBLIC_FIREBASE_*` variables are the **public web config** of the *same* Firebase
-project the API authenticates against (this site uses project `ultra-badge-403914`). They are safe
-to expose — being able to see them does not grant dashboard access; the server still has to verify
-the ID token **and** find your UID in `ADMIN_UIDS`.
-
-1. Open <https://console.firebase.google.com> and select the project.
-2. **Project settings** (gear icon, top left) → **General** tab → scroll to **Your apps**.
-   - If a Web app (`</>` icon) already exists, click it. If not: **Add app → Web**, give it a
-     nickname, **Register app**.
-3. In **SDK setup and configuration** turn off "Use a configuration snippet" if shown, and copy
-   the `firebaseConfig` object. Paste each value into `.env.local`:
-
-   | `firebaseConfig` key | `.env.local` variable |
-   |----------------------|------------------------|
-   | `apiKey` | `NEXT_PUBLIC_FIREBASE_API_KEY` |
-   | `authDomain` | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` |
-   | `projectId` | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` |
-   | `appId` | `NEXT_PUBLIC_FIREBASE_APP_ID` |
-   | `messagingSenderId` | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` |
-   | `storageBucket` | `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` |
-
-   `isFirebaseConfigured()` only needs `apiKey`, `authDomain`, `projectId` and `appId`; the last
-   two are optional unless you use Cloud Messaging / Firebase Storage.
-4. **Authentication → Sign-in method**: enable **Email/Password** (and **Google** / **GitHub** if
-   you want those buttons on the login page).
-5. **Authentication → Users**: create your admin (or use `/control-centre/register`), then copy
-   that **User UID** into the server's `ADMIN_UIDS`. Without this the sign-in succeeds but the API
-   rejects the session.
-6. Keep the frontend `NEXT_PUBLIC_FIREBASE_PROJECT_ID` identical to the server's
-   `FIREBASE_PROJECT_ID` — they must be the same project or tokens will not verify.
+1. Sign up at `/control-centre/register` (or sign in with Google/GitHub).
+2. If the address is in `ADMIN_EMAILS` and it gets verified, `afterEmailVerification` promotes the
+   account (`role: "admin"`, `roles: ["admin"]`, `activeRole: "admin"`).
+3. The dashboard and every `/api/v1/admin/*` route authorize on that stored `role`. The email
+   allowlist alone never grants access, and `role` is not user-writable.
+4. OAuth callbacks to register in the provider consoles:
+   `{NEXT_PUBLIC_SITE_URL}/api/auth/callback/google` and `.../github`.
 
 > **Restart `npm run dev` after editing `.env.local`.** `NEXT_PUBLIC_*` values are inlined into the
 > client bundle at server start, so the running dev server keeps the old (empty) config until you
@@ -168,8 +148,7 @@ the home page shows a styled "Content API unreachable" panel instead of failing.
 ```bash
 docker build -t nihalxofficial/portfolio-web:release-2 \
   --build-arg NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1 \
-  --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
-  --build-arg NEXT_PUBLIC_FIREBASE_API_KEY=… \
+--build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
   .
 docker push nihalxofficial/portfolio-web:release-2
 ```
@@ -188,13 +167,13 @@ docker compose ps          # both services should report healthy
 
 ## Dashboard
 
-1. Open `/control-centre/login` — email/password, Google or GitHub (enable both providers in
-   Firebase → Authentication → Sign-in method).
-2. No account yet? `/control-centre/register` creates one. Registration only creates the Firebase
-   user: the rejected sign-in message prints the exact UID to paste into `ADMIN_UIDS`.
-3. The browser keeps the ID token; the API verifies it and checks the allowlist
-   (`GET /api/v1/auth/session`). `GET /api/v1/auth/status` reports the identity *without* the
-   allowlist so the login screen can explain a rejection.
+1. Open `/control-centre/login` — email/password, Google or GitHub (OAuth only appears usable
+   once the provider credentials are set).
+2. No account yet? `/control-centre/register` creates one. A new account is always `user`; a
+   verified allowlisted address is promoted to `admin` automatically.
+3. The browser carries the Better Auth session; the API accepts that session token (or a JWT)
+   and authorizes on the stored `role` (`GET /api/v1/auth/status`). `GET /api/v1/auth/session`
+   requires `admin`.
 4. Everything else follows the schema returned by `/api/v1/admin/content/describe`: the
    sidebar, the tables and the forms are generated from the registry, including nested
    objects, string lists and repeatable rows.

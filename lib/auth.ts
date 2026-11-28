@@ -6,10 +6,24 @@ import nodemailer from "nodemailer";
 
 const mongoUri =
   process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/nihalxofficial";
-const client = new MongoClient(mongoUri);
+
+/**
+ * One client per process: Next.js hot reloads and serverless instances would
+ * otherwise open a new connection pool on every module evaluation.
+ */
+const globalForMongo = globalThis as unknown as { portfolioMongoClient?: MongoClient };
+const client = globalForMongo.portfolioMongoClient ?? new MongoClient(mongoUri);
+globalForMongo.portfolioMongoClient = client;
+
 const dbName =
   process.env.MONGODB_DATABASE || process.env.DATABASE || "nihalxofficial";
 const db = client.db(dbName);
+
+/** The public site origin. Single source for auth URLs and OAuth callbacks. */
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "http://localhost:3000"
+).replace(/\/$/, "");
 
 const adminEmails = (
   process.env.ADMIN_EMAILS ||
@@ -81,14 +95,14 @@ async function promoteVerifiedAdmin(userId: string) {
 }
 
 export const auth = betterAuth({
-  baseURL:
-    process.env.BETTER_AUTH_URL ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "http://localhost:3000",
+  baseURL: siteUrl,
   secret,
   database: mongodbAdapter(db, {
     client,
   }),
+  // Browser requests must come from the public site origin; anything else
+  // (a preview URL or an unlisted domain) is rejected.
+  trustedOrigins: [siteUrl],
   plugins: [jwt()],
   databaseHooks: {
     user: {
@@ -112,7 +126,10 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendOnSignUp: true,
-    sendOnSignIn: true,
+    // Sign-in must not depend on SMTP being reachable: the dashboard is gated
+    // by the stored role, and verification still upgrades an allowlisted
+    // account on signup.
+    sendOnSignIn: false,
     expiresIn: 60 * 60,
     async sendVerificationEmail({ user, url }) {
       const mailer = getMailer();
@@ -127,14 +144,15 @@ export const auth = betterAuth({
       ].join("\n");
 
       if (!mailer) {
-        if (process.env.NODE_ENV === "production") {
-          throw new Error(
-            "Cannot send the verification email: set SMTP_HOST, SMTP_USER and SMTP_PASSWORD for the dashboard.",
-          );
+        // Sign-in must not depend on SMTP: the dashboard is gated by the stored
+        // role. Without SMTP a new account simply stays unverified (and so never
+        // self-promotes to admin); configure SMTP to deliver the link.
+        console.warn(
+          `[auth] SMTP not configured — verification email for ${user.email} was not sent.`,
+        );
+        if (process.env.NODE_ENV !== "production") {
+          console.info(`[auth] verification link for ${user.email}: ${url}`);
         }
-        // Local development without SMTP: print the link rather than creating an
-        // account that can never be verified.
-        console.info(`[auth] verification link for ${user.email}: ${url}`);
         return;
       }
 
@@ -157,9 +175,10 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
-    // No session is issued until the address is confirmed, so an unverified
-    // signup can never reach the dashboard.
-    requireEmailVerification: true,
+    // Access is decided by the account role, not the verification flag: a
+    // fresh signup is always created as "user", and only a verified address
+    // that is on the allowlist is promoted to "admin" (see the hooks above).
+    requireEmailVerification: false,
   },
   socialProviders: {
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
