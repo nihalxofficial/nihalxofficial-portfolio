@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DashboardCard, LoadingState, ErrorState, EmptyState } from "@/components/admin/dashboard-card";
 import { Icon } from "@/components/ui/icon";
@@ -33,14 +33,17 @@ interface Project {
 }
 
 const CATEGORIES = [
+  "Full-Stack System",
   "Web Application",
   "Mobile App",
   "E-Commerce",
   "Dashboard",
   "Portfolio",
   "Landing Page",
-  "API/Backend",
+  "API / Backend",
   "Desktop App",
+  "Cloud & DevOps",
+  "AI / ML Tool",
   "Other",
 ];
 
@@ -54,6 +57,18 @@ const btnDanger = "inline-flex items-center gap-1.5 rounded-lg border border-tra
 export default function ProjectsManagerPage() {
   const confirm = useConfirm();
   const [projects, setProjects] = useState<Project[]>([]);
+  // Older records may carry a category that is no longer in the preset list.
+  // Keep those selectable instead of rendering a value the Select has no option for.
+  const categoryOptions = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...CATEGORIES,
+          ...projects.map((project) => project.category).filter(Boolean),
+        ]),
+      ),
+    [projects],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -165,8 +180,9 @@ export default function ProjectsManagerPage() {
   }
 
   function startEdit(project: Project) {
-    setEditing(project._id);
-    setFormData(project);
+    const { _id, ...values } = project;
+    setEditing(_id);
+    setFormData(values);
     setCreating(false);
   }
 
@@ -309,7 +325,7 @@ export default function ProjectsManagerPage() {
                   onChange={(next: unknown) => setFormData({ ...formData, category: String(next) })}
                   className={inputCls}
                 >
-                  {CATEGORIES.map((cat) => (
+                  {categoryOptions.map((cat) => (
                     <ListBoxItem key={cat} value={cat}>{cat}</ListBoxItem>
                   ))}
                 </Select>

@@ -156,7 +156,7 @@ export function Showcase({
               </div>
               <ul
                 aria-label="Project list"
-                className="flex gap-1.5 overflow-x-auto pb-2 no-scrollbar lg:flex-col lg:overflow-y-auto lg:pr-1 flex-1 min-w-0"
+                className="flex gap-1.5 overflow-x-auto pb-2 no-scrollbar lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pr-1 flex-1 min-w-0"
               >
                 {matches.map((project, position) => {
                   const isActive = project.slug === active?.slug;
