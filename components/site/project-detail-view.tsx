@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
+  BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -15,6 +16,7 @@ import {
   FolderCode,
   GitCommitHorizontal,
   Github,
+  Play,
   Sparkles,
   Star,
   Terminal as TerminalIcon,
@@ -207,6 +209,8 @@ function QuickSummaryTerminal({ project }: { project: Project }) {
         endpoints: {
           live: project.liveUrl || "n/a",
           repository: project.sourceUrl || "private",
+          documentation: project.documentationUrl || "n/a",
+          video: project.videoUrl || "n/a",
         },
       },
       null,
@@ -578,7 +582,7 @@ export const manifest = defineProject({
 
               {/* Action Buttons */}
               <div className="space-y-3 pt-2 min-w-0">
-                <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}
@@ -597,6 +601,26 @@ export const manifest = defineProject({
                       className="btn-ghost flex-1 justify-center rounded-lg px-4 py-2.5 text-sm flex items-center gap-2"
                     >
                       <Github size={14} /> Source
+                    </a>
+                  )}
+                  {project.documentationUrl && (
+                    <a
+                      href={project.documentationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost flex-1 justify-center rounded-lg px-4 py-2.5 text-sm flex items-center gap-2"
+                    >
+                      <BookOpen size={14} /> Docs
+                    </a>
+                  )}
+                  {project.videoUrl && (
+                    <a
+                      href={project.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost flex-1 justify-center rounded-lg px-4 py-2.5 text-sm flex items-center gap-2"
+                    >
+                      <Play size={14} /> Video
                     </a>
                   )}
                 </div>

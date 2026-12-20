@@ -23,6 +23,8 @@ interface Project {
   improvements: string;
   liveUrl: string;
   sourceUrl: string;
+  documentationUrl?: string;
+  videoUrl?: string;
   isFeatured: boolean;
   isPublished: boolean;
   order: number;
@@ -203,6 +205,8 @@ export default function ProjectsManagerPage() {
       improvements: "",
       liveUrl: "",
       sourceUrl: "",
+      documentationUrl: "",
+      videoUrl: "",
       seo: {},
     });
   }
@@ -446,6 +450,28 @@ export default function ProjectsManagerPage() {
                   value={formData.sourceUrl || ""}
                   onChange={(e) => setFormData({ ...formData, sourceUrl: e.target.value })}
                 />
+              </div>
+
+              <div className="space-y-1">
+                <label className={labelCls}>Documentation URL</label>
+                <Input
+                  className={inputCls}
+                  placeholder="https://docs.example.com"
+                  value={formData.documentationUrl || ""}
+                  onChange={(e) => setFormData({ ...formData, documentationUrl: e.target.value })}
+                />
+                <p className="text-[11px] text-faint">Shown as a Docs button on the project page</p>
+              </div>
+
+              <div className="space-y-1">
+                <label className={labelCls}>Video / Demo Link</label>
+                <Input
+                  className={inputCls}
+                  placeholder="https://drive.google.com/..."
+                  value={formData.videoUrl || ""}
+                  onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
+                />
+                <p className="text-[11px] text-faint">Shown as a Video button on the project page</p>
               </div>
 
               <div className="h-px bg-line/50" />

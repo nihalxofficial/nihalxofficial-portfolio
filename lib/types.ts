@@ -102,6 +102,8 @@ export interface Project extends DocMeta {
   improvements: string;
   liveUrl: string;
   sourceUrl: string;
+  documentationUrl?: string;
+  videoUrl?: string;
   isFeatured: boolean;
   isPublished: boolean;
   order: number;

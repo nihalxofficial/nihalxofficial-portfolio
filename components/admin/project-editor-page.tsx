@@ -48,6 +48,8 @@ export function ProjectAddPage() {
   const [newScreenshotUrl, setNewScreenshotUrl] = useState("");
   const [liveUrl, setLiveUrl] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
+  const [documentationUrl, setDocumentationUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [isPublished, setIsPublished] = useState(true);
   const [techStack, setTechStack] = useState<string[]>([]);
@@ -150,6 +152,8 @@ export function ProjectAddPage() {
     setDescription(text("description"));
     setLiveUrl(text("liveUrl"));
     setSourceUrl(text("sourceUrl"));
+    setDocumentationUrl(text("documentationUrl"));
+    setVideoUrl(text("videoUrl"));
     setChallenges(text("challenges"));
     setImprovements(text("improvements"));
     if (Array.isArray(fields.techStack)) setTechStack(fields.techStack.map(String));
@@ -181,6 +185,8 @@ export function ProjectAddPage() {
       screenshots,
       liveUrl: liveUrl.trim(),
       sourceUrl: sourceUrl.trim(),
+      documentationUrl: documentationUrl.trim(),
+      videoUrl: videoUrl.trim(),
       techStack,
       features,
       challenges: challenges.trim(),
@@ -636,6 +642,32 @@ export function ProjectAddPage() {
                     value={sourceUrl}
                     onChange={(e) => setSourceUrl(e.target.value)}
                     placeholder="https://github.com/username/project"
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>Documentation URL</label>
+                <div className="relative">
+                  <input
+                    type="url"
+                    value={documentationUrl}
+                    onChange={(e) => setDocumentationUrl(e.target.value)}
+                    placeholder="https://docs.my-project.com"
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>Video / Demo Link</label>
+                <div className="relative">
+                  <input
+                    type="url"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    placeholder="https://drive.google.com/..."
                     className={inputCls}
                   />
                 </div>
