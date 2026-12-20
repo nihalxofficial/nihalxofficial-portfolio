@@ -101,31 +101,28 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const stage = document.getElementById("stage");
     if (!stage) return;
 
+    // Force native smooth scroll off so it never fights Lenis frame-by-frame
+    const prevBehavior = stage.style.scrollBehavior;
+    stage.style.scrollBehavior = "auto";
+
     const content =
       document.getElementById("stage-content") ||
       (stage.firstElementChild as HTMLElement | null) ||
       stage;
 
-    // Luxury easing function: exponential ease-out
-    const easing = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
-
     const lenis = new Lenis({
       wrapper: stage,
       content,
       eventsTarget: stage,
-      duration: 1.2,
-      easing,
+      lerp: 0.11,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.2,
+      syncTouch: false,
       infinite: false,
       autoRaf: true,
-      // We resolve every anchor click ourselves through `scrollTo` (Dock, palette,
-      // mobile nav, keyboard), so Lenis does not bind raw `#` links. That built-in
-      // binding warns "Target not found" whenever a saved navigation href has no
-      // matching section — which our aliased, existence-checked helper avoids.
       anchors: false,
       prevent: (node: HTMLElement) => {
         return (
@@ -141,6 +138,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     return () => {
       lenis.destroy();
+      stage.style.scrollBehavior = prevBehavior;
       lenisRef.current = null;
       setLenisInstance(null);
       if ((window as unknown as { lenis?: Lenis }).lenis === lenis) {

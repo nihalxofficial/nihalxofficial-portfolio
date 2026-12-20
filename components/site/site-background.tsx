@@ -215,12 +215,17 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     let pointerPxY = -9999;
     let pointerActive = false;
 
-    // ── Smooth Scroll State (tracks #stage and window with zero React re-renders) ──
+    // ── Smooth Scroll State (cached maxScroll — zero layout reflow on scroll) ──
     let targetScrollY = 0;
     let smoothScrollY = 0;
     let targetProgress = 0;
     let smoothProgress = 0;
     let scrollVelocity = 0;
+    let cachedMaxScroll = 1;
+    let usesStage = false;
+
+    const stageEl = document.getElementById("stage");
+    const contentEl = document.getElementById("stage-content");
 
     // ── 3D Wire Mesh State (pre-allocated adjacency graph) ──
     let nodes: MeshNode[] = [];
@@ -236,21 +241,38 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     // ── 3D Rain State (sorted once on build) ──
     let drops: RainDrop3D[] = [];
 
-    const readScroll = () => {
-      const stage = document.getElementById("stage");
-      if (stage && stage.scrollHeight > stage.clientHeight + 2) {
-        targetScrollY = stage.scrollTop;
-        const maxScroll = Math.max(1, stage.scrollHeight - stage.clientHeight);
-        targetProgress = Math.min(1, Math.max(0, stage.scrollTop / maxScroll));
+    const measureScrollBounds = () => {
+      if (stageEl && stageEl.scrollHeight > stageEl.clientHeight + 2) {
+        usesStage = true;
+        cachedMaxScroll = Math.max(1, stageEl.scrollHeight - stageEl.clientHeight);
       } else {
-        targetScrollY = window.scrollY || 0;
-        const maxScroll = Math.max(
+        usesStage = false;
+        cachedMaxScroll = Math.max(
           1,
           document.documentElement.scrollHeight - window.innerHeight
         );
-        targetProgress = Math.min(1, Math.max(0, targetScrollY / maxScroll));
       }
     };
+
+    const readScroll = () => {
+      if (usesStage && stageEl) {
+        targetScrollY = stageEl.scrollTop;
+      } else {
+        targetScrollY = window.scrollY || 0;
+      }
+      targetProgress = Math.min(1, Math.max(0, targetScrollY / cachedMaxScroll));
+    };
+
+    // Observe content height changes so cachedMaxScroll stays exact without per-scroll reflow
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => {
+        measureScrollBounds();
+        readScroll();
+      });
+      if (stageEl) ro.observe(stageEl);
+      if (contentEl) ro.observe(contentEl);
+    }
 
     const onPointerMove = (e: PointerEvent) => {
       pointerPxX = e.clientX;
@@ -270,33 +292,34 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
 
     const buildMesh = () => {
       const isMobile = width < 768;
-      const spreadX = Math.max(width * 0.72, 460);
-      const spreadY = Math.max(height * 0.62, 360);
-      const spreadZ = Math.min(Math.max(width * 0.34, 240), 420);
+      // Compact, tighter 3D wireframe that frames content delicately without overwhelming it
+      const spreadX = Math.max(width * 0.56, 360);
+      const spreadY = Math.max(height * 0.48, 280);
+      const spreadZ = Math.min(Math.max(width * 0.28, 190), 330);
 
-      const totalNodes = isMobile ? 54 : 92;
+      const totalNodes = isMobile ? 44 : 76;
       nodes = [];
 
       // Layered distribution: outer geometric shell + inner constellation
       for (let i = 0; i < totalNodes; i++) {
-        const isShell = i < totalNodes * 0.62;
+        const isShell = i < totalNodes * 0.65;
         let bx: number;
         let by: number;
         let bz: number;
 
         if (isShell) {
-          // Structured 3D geodesic / cylindrical ring so edges frame the viewport
-          const ringT = (i / (totalNodes * 0.62)) * Math.PI * 2;
+          // Structured 3D geodesic ring
+          const ringT = (i / (totalNodes * 0.65)) * Math.PI * 2;
           const layer = ((i % 4) - 1.5) / 1.5; // -1 .. 1
-          const radScale = 0.72 + Math.random() * 0.42;
+          const radScale = 0.68 + Math.random() * 0.36;
           bx = Math.cos(ringT) * spreadX * radScale;
-          by = layer * spreadY * 0.92 + (Math.random() - 0.5) * 90;
+          by = layer * spreadY * 0.85 + (Math.random() - 0.5) * 65;
           bz = Math.sin(ringT) * spreadZ * radScale;
         } else {
-          // Sparse inner/mid floating nodes for rich triangular cross-links
-          bx = (Math.random() - 0.5) * spreadX * 1.45;
-          by = (Math.random() - 0.5) * spreadY * 1.35;
-          bz = (Math.random() - 0.5) * spreadZ * 1.55;
+          // Sparse inner/mid floating nodes for delicate triangular cross-links
+          bx = (Math.random() - 0.5) * spreadX * 1.25;
+          by = (Math.random() - 0.5) * spreadY * 1.15;
+          bz = (Math.random() - 0.5) * spreadZ * 1.3;
         }
 
         const secondary = Math.random() < 0.32;
@@ -312,16 +335,16 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
           sz: 0,
           scale: 1,
           phase: Math.random() * Math.PI * 2,
-          speed: 0.45 + Math.random() * 0.65,
-          amp: 12 + Math.random() * 20,
-          size: isShell ? 2.1 + Math.random() * 1.9 : 1.5 + Math.random() * 1.6,
+          speed: 0.42 + Math.random() * 0.55,
+          amp: 8 + Math.random() * 14,
+          size: isShell ? 1.25 + Math.random() * 1.1 : 0.95 + Math.random() * 0.85,
           secondary,
-          alpha: 0.55 + Math.random() * 0.45,
+          alpha: 0.48 + Math.random() * 0.36,
         });
       }
 
-      // Pre-compute edges ONCE on resize (max 4 nearest neighbors per node within threshold)
-      const maxDist = isMobile ? 250 : 285;
+      // Pre-compute edges ONCE on resize (tighter link distance)
+      const maxDist = isMobile ? 195 : 220;
       const maxDistSq = maxDist * maxDist;
       const edgeSet = new Set<string>();
       const adj: number[][] = Array.from({ length: nodes.length }, () => []);
@@ -451,6 +474,7 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       } else if (mode === "rain") {
         buildRain();
       }
+      measureScrollBounds();
       readScroll();
     };
 
@@ -460,7 +484,6 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
-    const stageEl = document.getElementById("stage");
     if (stageEl) {
       stageEl.addEventListener("scroll", readScroll, { passive: true });
     }
@@ -516,12 +539,12 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
         smoothProgress * 0.28;
 
       // Dynamic zoom/scale: breathes gently when idle, zooms in/out with scroll ("choto boro")
-      const idleBreath = Math.sin(elapsed * 0.52) * 0.045;
+      const idleBreath = Math.sin(elapsed * 0.52) * 0.04;
       const scrollZoom =
         Math.sin(smoothProgress * Math.PI * 2) * 0.14 +
-        Math.sin(smoothProgress * Math.PI) * 0.06;
-      const velZoom = Math.min(0.08, velAbs * 0.0028);
-      const meshScale = 0.96 + idleBreath + scrollZoom + velZoom;
+        Math.sin(smoothProgress * Math.PI) * 0.05;
+      const velZoom = Math.min(0.06, velAbs * 0.002);
+      const meshScale = 0.88 + idleBreath + scrollZoom + velZoom;
 
       // Precompute rotation trig ONCE per frame
       const cosY = Math.cos(rotY);
@@ -606,7 +629,7 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
         ctx.lineTo(c.sx, c.sy);
         ctx.closePath();
       }
-      ctx.fillStyle = rgba(rgbB, 0.022);
+      ctx.fillStyle = rgba(rgbB, 0.012);
       ctx.fill();
 
       // ── 4. Batched Wireframe Edges (4 alpha buckets = only 8 stroke calls total!) ──
@@ -627,8 +650,8 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
         target.push(na.sx, na.sy, nb.sx, nb.sy);
       }
 
-      const alphaLevels = [0.06, 0.14, 0.26, 0.42];
-      const widthLevels = [0.55, 0.75, 1.0, 1.25];
+      const alphaLevels = [0.04, 0.10, 0.19, 0.30];
+      const widthLevels = [0.45, 0.6, 0.75, 0.95];
 
       for (let b = 0; b < 4; b++) {
         const arrA = bucketsA[b];
@@ -674,7 +697,7 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
           const px = na.sx + (nb.sx - na.sx) * frac;
           const py = na.sy + (nb.sy - na.sy) * frac;
           const pScale = (na.scale + nb.scale) * 0.5;
-          const r = 7 * pScale;
+          const r = 4.6 * pScale;
           ctx.drawImage(e.secondary ? spriteB : spriteA, px - r, py - r, r * 2, r * 2);
         }
       }
@@ -685,9 +708,9 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
         if (n.sx < -40 || n.sx > width + 40 || n.sy < -40 || n.sy > height + 40) continue;
 
         const depthF = Math.max(0.18, Math.min(1, 0.65 - n.sz / 620));
-        const pulse = 0.92 + Math.sin(elapsed * 2.1 + n.phase) * 0.12;
-        const glowR = n.size * (3.6 + depthF * 2.4) * n.scale * pulse;
-        ctx.globalAlpha = Math.min(1, n.alpha * depthF * 0.95);
+        const pulse = 0.94 + Math.sin(elapsed * 2.0 + n.phase) * 0.1;
+        const glowR = n.size * (2.6 + depthF * 1.8) * n.scale * pulse;
+        ctx.globalAlpha = Math.min(0.85, n.alpha * depthF * 0.8);
         ctx.drawImage(
           n.secondary ? spriteB : spriteA,
           n.sx - glowR,
@@ -772,10 +795,10 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       prevTime = timestamp;
       elapsed += dt;
 
-      // Frame-rate independent exponential smoothing (zero jitter at 60/120/144Hz)
-      const mouseLerp = 1 - Math.exp(-5.5 * dt);
-      const scrollLerp = 1 - Math.exp(-6.5 * dt);
-      const progLerp = 1 - Math.exp(-4.8 * dt);
+      // Frame-rate independent smoothing — fast enough to track Lenis tightly with zero lag
+      const mouseLerp = 1 - Math.exp(-6.0 * dt);
+      const scrollLerp = 1 - Math.exp(-14.0 * dt);
+      const progLerp = 1 - Math.exp(-12.0 * dt);
 
       smoothMouseX += (targetMouseX - smoothMouseX) * mouseLerp;
       smoothMouseY += (targetMouseY - smoothMouseY) * mouseLerp;
@@ -814,6 +837,9 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       if (stageEl) {
         stageEl.removeEventListener("scroll", readScroll);
       }
+      if (ro) {
+        ro.disconnect();
+      }
     };
   }, [mode]);
 
@@ -829,14 +855,23 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       <canvas
         ref={canvasRef}
         className={`absolute inset-0 transition-opacity duration-700 ${
-          mode === "none" ? "opacity-0" : mode === "rain" ? "opacity-[0.38]" : "opacity-[0.92]"
+          mode === "none" ? "opacity-0" : mode === "rain" ? "opacity-[0.30]" : "opacity-[0.55]"
         }`}
+      />
+
+      {/* Center content-protection vignette so foreground text stays effortless to read */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 64% at 50% 48%, rgba(3,5,15,0.62) 0%, rgba(3,5,15,0.28) 58%, transparent 100%)",
+        }}
       />
 
       {/* Parallax Cyber Grid Mask Overlay */}
       <div
         ref={gridRef}
-        className="absolute -inset-16 grid-bg opacity-65 will-change-transform"
+        className="absolute -inset-16 grid-bg opacity-45 will-change-transform"
       />
 
       {/* Subtle depth ambient washes — kept quiet so the wire mesh leads */}
