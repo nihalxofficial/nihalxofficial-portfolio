@@ -10,7 +10,7 @@ import { CommandPalette } from "@/components/site/command-palette";
 import { Dock } from "@/components/site/dock";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
-import { BackgroundMode, SiteBackground } from "@/components/site/site-background";
+import { BackgroundMode, normalizeBgMode, SiteBackground } from "@/components/site/site-background";
 import { StatusBar } from "@/components/site/status-bar";
 import { TopBar } from "@/components/site/top-bar";
 import { useActiveSection } from "@/hooks/useActiveSection";
@@ -29,16 +29,16 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
 
   const [booted, setBooted] = useState(false);
   // Owner-selected background default (persisted on `settings.theme`).
-  const defaultBg = ((settings?.theme?.backgroundEffect ||
-    settings?.backgroundEffect) as BackgroundMode) || "dna";
+  const defaultBg = normalizeBgMode(
+    settings?.theme?.backgroundEffect || settings?.backgroundEffect,
+    "mesh"
+  );
   const [bgMode, setBgMode] = useState<BackgroundMode>(() => {
     if (typeof window !== "undefined") {
       try {
-        const saved = (localStorage.getItem("portfolio_bg_mode") ||
-          localStorage.getItem("bg_mode")) as BackgroundMode | null;
-        if (saved && (saved === "dna" || saved === "rain" || saved === "none")) {
-          return saved;
-        }
+        const saved =
+          localStorage.getItem("portfolio_bg_mode") || localStorage.getItem("bg_mode");
+        if (saved) return normalizeBgMode(saved, defaultBg);
       } catch {}
     }
     return defaultBg;
@@ -52,15 +52,15 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
     return () => clearTimeout(t);
   }, []);
 
-  // Hydrate background mode preference (default: "dna")
+  // Hydrate background mode preference (default: "mesh")
   const isBgHydrated = useRef(false);
 
   useEffect(() => {
     try {
-      const saved = (localStorage.getItem("portfolio_bg_mode") ||
-        localStorage.getItem("bg_mode")) as BackgroundMode | null;
-      if (saved && (saved === "dna" || saved === "rain" || saved === "none")) {
-        setBgMode(saved);
+      const saved =
+        localStorage.getItem("portfolio_bg_mode") || localStorage.getItem("bg_mode");
+      if (saved) {
+        setBgMode(normalizeBgMode(saved, defaultBg));
       } else if (defaultBg) {
         setBgMode(defaultBg);
       }
@@ -70,17 +70,18 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
 
   const changeBgMode = useCallback(
     (mode: BackgroundMode) => {
-      setBgMode(mode);
+      const normalized = normalizeBgMode(mode);
+      setBgMode(normalized);
       try {
-        localStorage.setItem("portfolio_bg_mode", mode);
-        localStorage.setItem("bg_mode", mode);
+        localStorage.setItem("portfolio_bg_mode", normalized);
+        localStorage.setItem("bg_mode", normalized);
       } catch {}
       notify(
-        `Background → ${
-          mode === "dna"
-            ? "DNA Mesh 🧬"
-            : mode === "rain"
-            ? "Matrix Rain 🌧️"
+        `Background: ${
+          normalized === "mesh"
+            ? "Wire Mesh"
+            : normalized === "rain"
+            ? "Matrix Rain"
             : "Minimal Grid"
         }`
       );

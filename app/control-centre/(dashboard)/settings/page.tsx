@@ -41,7 +41,7 @@ const CARDS: Card[] = [
   {
     href: adminHref("settings/background"),
     label: "Background Settings",
-    description: "DNA mesh, matrix rain or a minimal grid.",
+    description: "3D wire mesh, matrix rain or a minimal grid.",
     icon: "Sparkles",
   },
   {

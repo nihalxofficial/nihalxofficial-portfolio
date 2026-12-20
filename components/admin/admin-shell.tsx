@@ -11,7 +11,7 @@ import { findNavItem, NAV_GROUPS, type NavGroup, type NavItem } from "@/lib/admi
 import { initials } from "@/lib/utils";
 import { NbLogo } from "@/components/ui/nb-logo";
 import { useAccent } from "@/components/site/accent-context";
-import { SiteBackground, type BackgroundMode } from "@/components/site/site-background";
+import { SiteBackground, normalizeBgMode, type BackgroundMode } from "@/components/site/site-background";
 import { saveSettingsField } from "@/components/admin/settings/settings-utils";
 
 /** Groups open by default; owners can collapse any group for a cleaner view. */
@@ -40,20 +40,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [bgMode, setBgMode] = useState<BackgroundMode>(() => {
     if (typeof window !== "undefined") {
       try {
-        const saved = (
-          localStorage.getItem("portfolio_bg_mode") || localStorage.getItem("bg_mode")
-        ) as BackgroundMode | null;
-        if (saved && (saved === "dna" || saved === "rain" || saved === "none")) return saved;
+        const saved =
+          localStorage.getItem("portfolio_bg_mode") || localStorage.getItem("bg_mode");
+        if (saved) return normalizeBgMode(saved);
       } catch {}
     }
-    return "dna";
+    return "mesh";
   });
 
   useEffect(() => {
     const onBgChange = (e: Event) => {
-      const mode = (e as CustomEvent).detail as BackgroundMode;
-      if (mode === "dna" || mode === "rain" || mode === "none") {
-        setBgMode(mode);
+      const mode = (e as CustomEvent).detail;
+      if (mode) {
+        setBgMode(normalizeBgMode(mode));
       }
     };
     window.addEventListener("portfolio_bg_change", onBgChange);

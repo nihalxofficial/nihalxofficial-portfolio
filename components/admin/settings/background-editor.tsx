@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import type { BackgroundMode } from "@/components/site/site-background";
+import { normalizeBgMode, type BackgroundMode } from "@/components/site/site-background";
 import type { SiteTheme } from "@/lib/types";
 import {
   FlashBanner,
@@ -17,7 +17,7 @@ import {
 /**
  * Background Settings module.
  *
- * Chooses the animated engine behind the public site — the DNA particle mesh,
+ * Chooses the animated engine behind the public site — the 3D wire mesh,
  * the matrix rain, or the minimal grid — and stores it on `settings.theme`.
  * The value becomes the site default; a visitor who has switched it themselves
  * keeps their own choice, and nothing changes until a mode is picked here.
@@ -33,7 +33,7 @@ function normalizeTheme(raw: unknown): ThemeState {
   const t = (raw ?? {}) as SiteTheme;
   return {
     accentId: typeof t.accentId === "string" ? t.accentId : "",
-    backgroundEffect: typeof t.backgroundEffect === "string" ? t.backgroundEffect : "dna",
+    backgroundEffect: normalizeBgMode(t.backgroundEffect, "mesh"),
     palette: {
       primary: t.palette?.primary ?? "",
       secondary: t.palette?.secondary ?? "",
@@ -51,10 +51,10 @@ const MODES: Array<{
   preview: string;
 }> = [
   {
-    id: "dna",
-    label: "DNA Mesh",
+    id: "mesh",
+    label: "Wire Mesh",
     icon: "Activity",
-    blurb: "Connected particle constellation with a flowing double-helix wave.",
+    blurb: "3D geometric wireframe network with scroll rotation and scale.",
     preview: "linear-gradient(135deg, rgba(0,229,255,0.35), rgba(124,77,255,0.25))",
   },
   {

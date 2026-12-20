@@ -2,7 +2,7 @@
 
 import {
   Command,
-  Dna,
+  Network,
   Palette,
   Search,
   Send,
@@ -57,13 +57,13 @@ export function TopBar({
   setAccentId,
   openPalette,
   onHireMeClick,
-  bgMode = "dna",
+  bgMode = "mesh",
   setBgMode,
 }: TopBarProps) {
   const { scrollTo } = useLenis();
   const cycleBg = () => {
     if (!setBgMode) return;
-    const next: BackgroundMode = bgMode === "dna" ? "rain" : bgMode === "rain" ? "none" : "dna";
+    const next: BackgroundMode = bgMode === "mesh" ? "rain" : bgMode === "rain" ? "none" : "mesh";
     setBgMode(next);
   };
   const mark = branding?.mark?.trim() || initials(siteName);
@@ -132,22 +132,22 @@ export function TopBar({
           <Search size={16} />
         </button>
 
-        {/* Dynamic Background Effect selector (DNA / Rain / Off) */}
+        {/* Dynamic Background Effect selector (Mesh / Rain / Grid) */}
         {setBgMode && (
           <button
             onClick={cycleBg}
             title={`Background: ${
-              bgMode === "dna"
-                ? "DNA Neural Mesh (Default)"
+              bgMode === "mesh"
+                ? "Wire Mesh"
                 : bgMode === "rain"
-                ? "Matrix Code Rain"
+                ? "Matrix Rain"
                 : "Minimal Grid"
             }`}
-            className="flex items-center gap-1 sm:gap-1.5 hud !rounded-full px-2 sm:px-2.5 py-1.5 font-mono text-[10px] sm:text-[11px] text-slate-300 hover:text-acc hover:border-acc/40 transition cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 hud !rounded-full px-2.5 py-1.5 font-mono text-[11px] text-slate-300 hover:text-acc hover:border-acc/40 transition-colors cursor-pointer shrink-0"
           >
-            <Dna size={13} className="text-acc" />
-            <span className="font-bold uppercase tracking-wider text-[9.5px] sm:text-[10px]">
-              {bgMode === "dna" ? "DNA" : bgMode === "rain" ? "Rain" : "Grid"}
+            <Network size={14} strokeWidth={1.5} className="text-acc" />
+            <span className="font-medium text-[11px]">
+              {bgMode === "mesh" ? "Mesh" : bgMode === "rain" ? "Rain" : "Grid"}
             </span>
           </button>
         )}

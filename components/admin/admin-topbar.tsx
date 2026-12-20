@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Dna, Palette } from "lucide-react";
+import { Network, Palette } from "lucide-react";
 import { useAuth } from "@/components/admin/auth-provider";
 import { ThemeCustomizerMenu } from "@/components/admin/theme-customizer";
 import { Icon } from "@/components/ui/icon";
@@ -26,7 +26,7 @@ export function AdminTopbar({
   onToggleMenu,
   accentId = "cyan",
   onAccentChange,
-  bgMode = "dna",
+  bgMode = "mesh",
   onBgModeChange,
 }: {
   title: string;
@@ -106,26 +106,26 @@ export function AdminTopbar({
 
         {/* Action buttons */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Dynamic Background Effect selector (DNA / Rain / Off) — separate standalone hud pill */}
+          {/* Dynamic Background Effect selector (Mesh / Rain / Grid) */}
           {onBgModeChange && (
             <button
               type="button"
               onClick={() => {
-                const next: BackgroundMode = bgMode === "dna" ? "rain" : bgMode === "rain" ? "none" : "dna";
+                const next: BackgroundMode = bgMode === "mesh" ? "rain" : bgMode === "rain" ? "none" : "mesh";
                 onBgModeChange(next);
               }}
               title={`Background: ${
-                bgMode === "dna"
-                  ? "DNA Neural Mesh (Default)"
+                bgMode === "mesh"
+                  ? "Wire Mesh"
                   : bgMode === "rain"
-                  ? "Matrix Code Rain"
+                  ? "Matrix Rain"
                   : "Minimal Grid"
               }`}
-              className="flex items-center gap-1 sm:gap-1.5 hud !rounded-full px-2 sm:px-2.5 py-1.5 font-mono text-[10px] sm:text-[11px] text-slate-300 hover:text-acc hover:border-acc/40 transition cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 hud !rounded-full px-2.5 py-1.5 font-mono text-[11px] text-slate-300 hover:text-acc hover:border-acc/40 transition-colors cursor-pointer shrink-0"
             >
-              <Dna size={13} className="text-acc" />
-              <span className="font-bold uppercase tracking-wider text-[9.5px] sm:text-[10px]">
-                {bgMode === "dna" ? "DNA" : bgMode === "rain" ? "Rain" : "Grid"}
+              <Network size={14} strokeWidth={1.5} className="text-acc" />
+              <span className="font-medium text-[11px]">
+                {bgMode === "mesh" ? "Mesh" : bgMode === "rain" ? "Rain" : "Grid"}
               </span>
             </button>
           )}

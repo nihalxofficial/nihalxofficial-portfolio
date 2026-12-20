@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ACCENTS } from "@/components/site/accent-context";
-import type { BackgroundMode } from "@/components/site/site-background";
+import { normalizeBgMode, type BackgroundMode } from "@/components/site/site-background";
 import { Icon } from "@/components/ui/icon";
 import { adminHref } from "@/lib/admin-routes";
 import type { SiteTheme } from "@/lib/types";
@@ -19,7 +19,7 @@ import { loadSettings, saveSettingsField, toMessage } from "@/components/admin/s
  */
 
 const BACKGROUNDS: Array<{ id: BackgroundMode; label: string; icon: string }> = [
-  { id: "dna", label: "DNA Mesh", icon: "Activity" },
+  { id: "mesh", label: "Wire Mesh", icon: "Activity" },
   { id: "rain", label: "Matrix Rain", icon: "Terminal" },
   { id: "none", label: "Minimal Grid", icon: "LayoutDashboard" },
 ];
@@ -34,7 +34,7 @@ function normalizeTheme(raw: unknown): ThemeState {
   const t = (raw ?? {}) as SiteTheme;
   return {
     accentId: typeof t.accentId === "string" ? t.accentId : "",
-    backgroundEffect: typeof t.backgroundEffect === "string" && t.backgroundEffect ? t.backgroundEffect : "dna",
+    backgroundEffect: normalizeBgMode(t.backgroundEffect, "mesh"),
     palette: {
       primary: t.palette?.primary ?? "",
       secondary: t.palette?.secondary ?? "",
@@ -171,7 +171,7 @@ export function ThemeCustomizerMenu() {
           <p className="mono mb-2 mt-4 text-[9.5px] uppercase tracking-[0.16em] text-faint">Background</p>
           <div className="grid grid-cols-3 gap-2">
             {BACKGROUNDS.map((bg) => {
-              const selected = (theme?.backgroundEffect || "dna") === bg.id;
+              const selected = normalizeBgMode(theme?.backgroundEffect, "mesh") === bg.id;
               return (
                 <button
                   key={bg.id}
