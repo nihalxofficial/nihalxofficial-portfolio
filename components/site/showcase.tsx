@@ -146,10 +146,10 @@ export function Showcase({
           </p>
         </div>
       ) : (
-        <div className="mt-2 grid gap-5 lg:grid-cols-[0.55fr_1fr] items-start min-w-0 max-w-full">
+        <div className="mt-2 grid gap-5 lg:grid-cols-[0.55fr_1fr] items-start lg:items-stretch min-w-0 max-w-full">
           {/* Left Shelf: Max 10 items visible, clean scroll */}
-          <Reveal className="w-full min-w-0">
-            <div className="hud !rounded-2xl overflow-hidden !p-2 lg:h-[480px] flex flex-col border border-white/10 min-w-0 max-w-full">
+          <Reveal className="w-full min-w-0 lg:h-full">
+            <div className="hud !rounded-2xl overflow-hidden !p-2 lg:h-full flex flex-col border border-white/10 min-w-0 max-w-full">
               <div className="px-3 py-2 mb-1 font-mono text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/5 flex items-center justify-between">
                 <span>// repository catalog</span>
                 <span className="text-acc">{matches.length} active</span>
@@ -211,7 +211,7 @@ export function Showcase({
 
           {/* Right Preview Card: Matches left column height on desktop, fully responsive on mobile */}
           <Reveal delay={90} className="w-full min-w-0">
-            <div className="w-full lg:h-[480px] min-w-0 max-w-full">
+            <div className="w-full lg:h-full min-w-0 max-w-full">
               {active ? (
                 <motion.div
                   key={active._id}
@@ -296,7 +296,7 @@ function Preview({ project }: { project: Project }) {
             width={1280}
             height={800}
             sizes="(max-width: 1024px) 92vw, 56vw"
-            className="aspect-[16/10] sm:aspect-[16/9] lg:h-[195px] w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
           />
           {/* Subtle gradient overlay */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030617]/70 via-transparent to-transparent" />
