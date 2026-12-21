@@ -11,10 +11,10 @@ export function roleOf(user: RoleCarrier): string {
   return (user?.role || "").toLowerCase();
 }
 
-/** Admin check. True when the account role is 'admin' or 'demoadmin'. */
+/** Admin check. True only when the single stored role is exactly 'admin'. */
 export function isAdminRole(user: RoleCarrier): boolean {
   const role = roleOf(user);
-  return role === "admin" || role === "demoadmin";
+  return role === "admin";
 }
 
 /** True when the account role matches `wanted`. */

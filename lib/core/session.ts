@@ -32,7 +32,7 @@ export const getToken = async (): Promise<string | null> => {
 };
 
 /**
- * Returns the current user if their approved roles contains `role`,
+ * Returns the current user if their stored role matches `role`,
  * otherwise redirects.
  * If not authenticated -> redirects to /control-centre/login
  * If authenticated but lacking the required role -> redirects to /forbidden

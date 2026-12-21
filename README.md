@@ -120,10 +120,10 @@ keeps using the public `NEXT_PUBLIC_API_URL`.
 ### Admin access
 
 1. Sign up at `/control-centre/register` (or sign in with Google/GitHub).
-2. If the address is in `ADMIN_EMAILS` and it gets verified, `afterEmailVerification` promotes the
-   account (`role: "admin"`, `roles: ["admin"]`, `activeRole: "admin"`).
-3. The dashboard and every `/api/v1/admin/*` route authorize on that stored `role`. The email
-   allowlist alone never grants access, and `role` is not user-writable.
+2. In MongoDB Atlas, open the `user` collection and set that account's single
+   `role` field to `"admin"`. No other role field is needed.
+3. The dashboard and every `/api/v1/admin/*` route authorize on that stored `role`
+   (`role === "admin"`), and `role` is not user-writable.
 4. OAuth callbacks to register in the provider consoles:
    `{NEXT_PUBLIC_SITE_URL}/api/auth/callback/google` and `.../github`.
 

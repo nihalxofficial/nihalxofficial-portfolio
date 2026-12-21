@@ -8,7 +8,6 @@ interface SessionUser {
   email?: string | null;
   name?: string | null;
   role?: string;
-  roles?: string[];
 }
 
 async function currentUser(): Promise<SessionUser | null> {
@@ -17,8 +16,7 @@ async function currentUser(): Promise<SessionUser | null> {
 }
 
 function isAdmin(user: SessionUser): boolean {
-  const roles = Array.isArray(user.roles) ? user.roles : [user.role ?? "user"];
-  return roles.includes("admin") || user.role === "admin";
+  return user.role === "admin";
 }
 
 /** Throws when the caller is not an admin; used before mutating screens. */

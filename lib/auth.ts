@@ -86,7 +86,7 @@ export const auth = betterAuth({
           // OAuth alike. Nobody is auto-promoted: dashboard access is granted
           // only by setting role="admin" on the user document in MongoDB.
           return {
-            data: { ...user, role: "user", roles: ["user"], activeRole: "user" },
+            data: { ...user, role: "user" },
           };
         },
       },
@@ -168,16 +168,6 @@ export const auth = betterAuth({
     },
     additionalFields: {
       role: {
-        type: "string",
-        input: false,
-        defaultValue: "user",
-      },
-      roles: {
-        type: "string[]",
-        input: false,
-        defaultValue: ["user"],
-      },
-      activeRole: {
         type: "string",
         input: false,
         defaultValue: "user",
