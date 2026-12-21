@@ -37,7 +37,7 @@ function hostOf(project: Project): string {
 
 /**
  * Project Showcase — HUD dark terminal style.
- * Left shelf: exactly 7 projects visible with scroll on desktop, swipeable on mobile.
+ * Left shelf: exactly 10 projects visible with scroll on desktop, swipeable on mobile.
  * Right: compact matching-height preview with robust mobile responsiveness and cohesive buttons.
  */
 export function Showcase({
@@ -144,9 +144,10 @@ export function Showcase({
         </div>
       </Reveal>
 
-      {/* No fixed grid height below: left list is exactly 7 items tall and the
-          right card sizes to its content, so the section grows instead of
-          content overflowing into the next section. */}
+      {/* No fixed grid height: left list is exactly 10 items tall
+          (10x50px + 9x3px gaps = 527px; +30 header +4 margin +16 padding
+          = 577px column) and the right card stretches to that height.
+          Grid height is auto, so content can never overflow into Journey. */}
       {matches.length === 0 ? (
         <div className="hud mt-4 flex flex-col items-center gap-3 px-6 py-12 text-center">
           <span className="grid h-12 w-12 place-items-center rounded-xl border border-acc/20 bg-acc/10 text-acc">
@@ -159,7 +160,7 @@ export function Showcase({
         </div>
       ) : (
         <div className="mt-2 grid gap-5 lg:grid-cols-[1.05fr_1fr] items-start lg:items-stretch min-w-0 max-w-full">
-          {/* Left Shelf: exactly 7 items visible (7x60px + 6x4px gaps = 444px list), rest scroll */}
+          {/* Left Shelf: exactly 10 visible (527px list), rest scroll inside */}
           <Reveal className="w-full min-w-0 min-h-0 lg:h-full">
             <div className="hud !rounded-2xl overflow-hidden !p-2 lg:h-full flex flex-col border border-white/10 min-w-0 max-w-full">
               <div className="h-[30px] px-3 mb-1 font-mono text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/5 flex items-center justify-between shrink-0">
@@ -168,18 +169,20 @@ export function Showcase({
               </div>
               <ul
                 aria-label="Project list"
-                className="flex gap-1 overflow-x-auto pb-2 no-scrollbar lg:h-[444px] lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pb-0 lg:pr-1 min-w-0"
+                data-lenis-prevent
+                tabIndex={0}
+                className="flex gap-[3px] overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:[&::-webkit-scrollbar]:block lg:[&::-webkit-scrollbar]:w-1.5 lg:[&::-webkit-scrollbar-thumb]:rounded-full lg:[&::-webkit-scrollbar-thumb]:bg-acc/30 lg:h-[527px] lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:touch-pan-y lg:pb-0 lg:pr-1.5 lg:[scrollbar-width:thin] lg:[scrollbar-color:rgba(0,229,255,0.35)_transparent] focus:outline-none focus-visible:ring-1 focus-visible:ring-acc/60 rounded-lg min-w-0"
               >
                 {matches.map((project, position) => {
                   const isActive = project.slug === active?.slug;
                   return (
-                    <li key={project._id} className="shrink-0 min-w-[150px] sm:min-w-[170px] lg:min-w-0 lg:w-full">
+                    <li key={project._id} className="shrink-0 min-w-[150px] sm:min-w-[170px] lg:min-w-0 lg:w-full lg:h-[50px]">
                       <button
                         type="button"
                         onClick={() => setActiveSlug(project.slug)}
                         aria-current={isActive ? "true" : undefined}
                         className={cn(
-                          "group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-all lg:h-[60px] lg:shrink-0 cursor-pointer",
+                          "group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-all lg:h-[50px] lg:shrink-0 cursor-pointer",
                           isActive
                             ? "bg-acc/15 text-white ring-1 ring-acc glow-sm"
                             : "text-slate-400 hover:bg-white/5 hover:text-white",
@@ -305,14 +308,14 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
         </div>
 
         {/* Thumbnail Frame */}
-        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block aspect-[16/10] bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left lg:aspect-auto lg:flex-1 lg:min-h-[160px]">
+        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block aspect-[16/10] shrink-0 bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left">
           <Image
             key={project.slug}
             src={project.thumbnailUrl || "/preview.png"}
             alt={`${project.title} screenshot`}
             fill
             sizes="(max-width: 1024px) 92vw, 46vw"
-            className="object-contain"
+            className="object-cover object-center"
           />
           {/* Subtle gradient overlay */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030617]/70 via-transparent to-transparent" />
@@ -320,21 +323,13 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
       </div>
 
       {/* Details Body */}
-      <div className="p-3.5 sm:p-4 shrink-0 min-w-0">
+      <div className="p-3.5 sm:p-4 flex-1 min-h-0 flex flex-col justify-between gap-2 min-w-0">
         <div className="min-w-0">
           {/* Title, Category & Featured Badge */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate max-w-full">
               {project.title}
             </h3>
-            {projectCategories(project).map((cat) => (
-              <span
-                key={cat}
-                className="font-mono rounded-md border border-acc/25 bg-acc/10 px-2 py-0.5 text-[9.5px] sm:text-[10px] uppercase tracking-wider text-acc shrink-0"
-              >
-                {cat}
-              </span>
-            ))}
             {project.isFeatured && (
               <span className="font-mono inline-flex items-center gap-1 rounded-md bg-amber-400/10 border border-amber-400/30 px-2 py-0.5 text-[9.5px] sm:text-[10px] uppercase tracking-wider text-amber-300 shrink-0">
                 <Star size={10} className="fill-amber-400 text-amber-400" />
@@ -343,7 +338,20 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
             )}
           </div>
 
-          <p className="mt-1.5 text-[12.5px] sm:text-[13px] leading-relaxed text-slate-300 line-clamp-2 lg:line-clamp-1">
+          {/* Categories: site-colour pills on their own row, no overlap */}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 min-w-0">
+            {projectCategories(project).map((cat) => (
+              <span
+                key={cat}
+                className="font-mono inline-flex max-w-full items-center gap-1.5 rounded-full border border-acc/35 bg-gradient-to-r from-acc/15 via-acc/10 to-violet-500/15 px-2.5 py-[3px] text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-acc shadow-[0_0_10px_rgba(0,229,255,0.12)]"
+              >
+                <span className="h-1 w-1 shrink-0 rounded-full bg-acc" />
+                <span className="truncate">{cat}</span>
+              </span>
+            ))}
+          </div>
+
+          <p className="mt-1.5 text-[12.5px] sm:text-[13px] leading-relaxed text-slate-300 line-clamp-2">
             {project.shortDescription || project.description}
           </p>
 
