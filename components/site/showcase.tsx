@@ -26,8 +26,45 @@ import { ImageLightbox, type LightboxState } from "@/components/site/image-light
 
 const TECH_LIMIT = 8;
 
-/** Stack items that don't matter as filters (auth/UI plumbing, incl. variants). */
-const EXCLUDED_STACK_FILTER = /better\s*auth|social\s*login|tailwind/i;
+/**
+ * Canonical stack filters: techStack lines are compound/variant names
+ * ("Next.js 16 + React 19 + TypeScript", "Express.js + Node.js API",
+ * "MongoDB Atlas", "JWT / JWKS Verification"). Split + map to one name
+ * each, drop implied/plumbing (React/TypeScript/Node under Next/Express,
+ * Better Auth, Social Login, Tailwind/UI kits, deployment, generic labels)
+ * so the filter row has no redundant duplicates.
+ */
+const CANONICAL_STACK: [RegExp, string][] = [
+  [/next/i, "Next.js"],
+  [/express/i, "Express"],
+  [/mongo|mongoose/i, "MongoDB"],
+  [/stripe/i, "Stripe"],
+  [/gemini/i, "Gemini AI"],
+  [/groq/i, "Groq AI"],
+  [/cloudinary/i, "Cloudinary"],
+  [/docker/i, "Docker"],
+  [/jwt|jwks/i, "JWT"],
+  [/recharts/i, "Recharts"],
+  [/redis/i, "Redis"],
+  [/leaflet/i, "Leaflet"],
+  [/framer/i, "Framer Motion"],
+  [/swiper/i, "Swiper"],
+  [/react router/i, "React Router"],
+  [/^react\b/i, "React"],
+];
+
+function canonicalStacks(project: Project): string[] {
+  const found = new Set<string>();
+  for (const item of project.techStack) {
+    for (const token of item.split("+")) {
+      const hit = CANONICAL_STACK.find(([re]) => re.test(token.trim()));
+      if (hit) found.add(hit[1]);
+    }
+  }
+  // React is implied by Next.js — only a filter for non-Next projects.
+  if (found.has("Next.js")) found.delete("React");
+  return [...found];
+}
 
 function hostOf(project: Project): string {
   if (!project.liveUrl) return `${project.slug}.vercel.app`;
@@ -74,8 +111,7 @@ export function Showcase({
   const technologies = useMemo(() => {
     const counts = new Map<string, number>();
     for (const p of projects) {
-      for (const item of p.techStack) {
-        if (EXCLUDED_STACK_FILTER.test(item)) continue;
+      for (const item of canonicalStacks(p)) {
         counts.set(item, (counts.get(item) ?? 0) + 1);
       }
     }
@@ -93,7 +129,7 @@ export function Showcase({
       projects.filter(
         (p) =>
           (category === "All" || projectCategories(p).includes(category)) &&
-          (tech === "All" || p.techStack.includes(tech)),
+          (tech === "All" || canonicalStacks(p).includes(tech)),
       ),
     [projects, category, tech],
   );
@@ -297,7 +333,6 @@ function FilterRow({
 function Preview({ project, onImageClick }: { project: Project; onImageClick: () => void }) {
   return (
     <div className="hud !rounded-2xl overflow-hidden h-full flex flex-col border border-white/10 hover:border-acc/40 transition-colors min-w-0 max-w-full">
-      <div className="min-w-0 flex flex-col lg:flex-1 lg:min-h-0">
         {/* Browser window chrome */}
         <div className="flex items-center gap-2 border-b border-white/5 px-3 sm:px-4 py-1.5 bg-white/[0.02] min-w-0 shrink-0">
           <div className="flex items-center gap-1.5 shrink-0">
@@ -312,7 +347,10 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
         </div>
 
         {/* Thumbnail Frame */}
-        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block aspect-[16/10] shrink-0 bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left">
+        {/* Image flexes to leftover height on desktop (details below are
+            shrink-0, so description/tech/buttons can never be clipped);
+            16/10 box only on mobile where card height is auto. */}
+        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[160px] shrink-0 lg:shrink bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left">
           <Image
             key={project.slug}
             src={project.thumbnailUrl || "/preview.png"}
@@ -324,10 +362,9 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
           {/* Subtle gradient overlay */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030617]/70 via-transparent to-transparent" />
         </button>
-      </div>
 
-      {/* Details Body */}
-      <div className="p-3.5 sm:p-4 flex-1 min-h-0 flex flex-col justify-between gap-2 min-w-0">
+      {/* Details Body: shrink-0 so it always shows in full */}
+      <div className="p-3.5 sm:p-4 shrink-0 flex flex-col gap-2 min-w-0">
         <div className="min-w-0">
           {/* Title, Category & Featured Badge */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
