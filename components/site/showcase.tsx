@@ -21,6 +21,7 @@ import { Reveal } from "@/components/ui/reveal";
 import type { Project, SectionMeta } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { MAIN_CATEGORIES, projectCategories } from "@/lib/categories";
+import { ImageLightbox, type LightboxState } from "@/components/site/image-lightbox";
 
 const TECH_LIMIT = 8;
 
@@ -50,6 +51,7 @@ export function Showcase({
   const [category, setCategory] = useState("All");
   const [tech, setTech] = useState("All");
   const [activeSlug, setActiveSlug] = useState("");
+  const [lightbox, setLightbox] = useState<LightboxState>(null);
 
   // Main categories only, in main-list order; "Client Project" appears
   // only when a project actually uses it.
@@ -145,7 +147,7 @@ export function Showcase({
           </p>
         </div>
       ) : (
-        <div className="mt-2 grid gap-5 lg:grid-cols-[0.55fr_1fr] items-start lg:items-stretch min-w-0 max-w-full">
+        <div className="mt-2 grid gap-5 lg:h-[760px] lg:grid-cols-[0.55fr_1fr] items-start lg:items-stretch min-w-0 max-w-full">
           {/* Left Shelf: Max 10 items visible, clean scroll */}
           <Reveal className="w-full min-w-0 lg:h-full">
             <div className="hud !rounded-2xl overflow-hidden !p-2 lg:h-full flex flex-col border border-white/10 min-w-0 max-w-full">
@@ -155,7 +157,7 @@ export function Showcase({
               </div>
               <ul
                 aria-label="Project list"
-                className="flex gap-1.5 overflow-x-auto pb-2 no-scrollbar lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pr-1 flex-1 min-w-0"
+                className="flex gap-1.5 overflow-x-auto pb-2 no-scrollbar lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pb-0 lg:pr-1 flex-1 min-w-0"
               >
                 {matches.map((project, position) => {
                   const isActive = project.slug === active?.slug;
@@ -166,7 +168,7 @@ export function Showcase({
                         onClick={() => setActiveSlug(project.slug)}
                         aria-current={isActive ? "true" : undefined}
                         className={cn(
-                          "group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all lg:h-10 cursor-pointer",
+                          "group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all lg:h-[65px] lg:shrink-0 cursor-pointer",
                           isActive
                             ? "bg-acc/15 text-white ring-1 ring-acc glow-sm"
                             : "text-slate-400 hover:bg-white/5 hover:text-white",
@@ -219,13 +221,18 @@ export function Showcase({
                   transition={{ duration: 0.25, ease: "easeOut" }}
                   className="h-full min-w-0 max-w-full"
                 >
-                  <Preview project={active} />
+                  <Preview project={active} onImageClick={() => setLightbox({ images: [active.thumbnailUrl || "/preview.png", ...(active.screenshots ?? [])].filter(Boolean), index: 0, title: active.title })} />
                 </motion.div>
               ) : null}
             </div>
           </Reveal>
         </div>
       )}
+      <ImageLightbox
+        state={lightbox}
+        onClose={() => setLightbox(null)}
+        onIndexChange={(index) => setLightbox((s) => (s ? { ...s, index } : s))}
+      />
     </section>
   );
 }
@@ -269,7 +276,7 @@ function FilterRow({
   );
 }
 
-function Preview({ project }: { project: Project }) {
+function Preview({ project, onImageClick }: { project: Project; onImageClick: () => void }) {
   return (
     <div className="hud !rounded-2xl overflow-hidden h-full flex flex-col justify-between border border-white/10 hover:border-acc/40 transition-colors min-w-0 max-w-full">
       <div className="min-w-0">
@@ -287,7 +294,7 @@ function Preview({ project }: { project: Project }) {
         </div>
 
         {/* Thumbnail Frame */}
-        <div className="relative bg-[#060b14] overflow-hidden group w-full">
+        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left">
           <Image
             key={project.slug}
             src={project.thumbnailUrl || "/preview.png"}
@@ -299,7 +306,7 @@ function Preview({ project }: { project: Project }) {
           />
           {/* Subtle gradient overlay */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030617]/70 via-transparent to-transparent" />
-        </div>
+        </button>
       </div>
 
       {/* Details Body */}
