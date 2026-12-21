@@ -175,11 +175,12 @@ body {
 }
 
 /* ─── Animations ────────────────────────────────────────────────────── */
+/* Scroll-in view animation — pure GPU transform/opacity (no blur filter!) */
 @keyframes view-in {
-  from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(8px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.99); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
-.view-in { animation: view-in .55s cubic-bezier(.2,.8,.2,1) backwards; }
+.view-in { animation: view-in .48s cubic-bezier(.2,.8,.2,1) backwards; }
 
 @keyframes blink { 50% { opacity: 0; } }
 .caret { animation: blink 1s steps(1) infinite; }
@@ -241,10 +242,9 @@ body {
 /* ─── Utility classes (legacy compat) ───────────────────────────────── */
 .mono  { font-family: var(--font-mono); }
 .panel {
-  background: linear-gradient(160deg, rgba(10,16,48,0.74), rgba(4,7,22,0.88));
+  background: linear-gradient(160deg, rgba(10,16,44,0.88), rgba(4,7,20,0.95));
   border: 1px solid rgba(255,255,255,0.08);
   border-radius: 12px;
-  backdrop-filter: blur(12px);
 }
 .field {
   background: rgba(255,255,255,0.04);
@@ -290,8 +290,7 @@ body {
   position: fixed;
   bottom: 0; left: 0; right: 0;
   z-index: 40;
-  background: rgba(3,5,15,0.90);
-  backdrop-filter: blur(20px);
+  background: rgba(3,5,15,0.94);
   border-top: 1px solid rgba(255,255,255,0.08);
 }
 

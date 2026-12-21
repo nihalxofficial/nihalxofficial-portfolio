@@ -33,9 +33,8 @@ function rgba(rgb: [number, number, number], alpha: number): string {
 }
 
 /**
- * Generates a small offscreen radial glow sprite once per color change.
- * Blitting sprites via drawImage is dramatically faster than per-frame
- * radial gradients or shadowBlur calls.
+ * Pre-rendered offscreen glow sprite. Blitting sprites via drawImage is
+ * dramatically faster than per-frame radial gradients or shadowBlur.
  */
 function createGlowSprite(rgb: [number, number, number], size = 64): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -46,16 +45,16 @@ function createGlowSprite(rgb: [number, number, number], size = 64): HTMLCanvasE
   const half = size * 0.5;
   const grad = g.createRadialGradient(half, half, 0, half, half, half);
   grad.addColorStop(0, "rgba(255,255,255,0.95)");
-  grad.addColorStop(0.16, rgba(rgb, 0.92));
-  grad.addColorStop(0.38, rgba(rgb, 0.35));
-  grad.addColorStop(0.7, rgba(rgb, 0.08));
+  grad.addColorStop(0.18, rgba(rgb, 0.88));
+  grad.addColorStop(0.42, rgba(rgb, 0.30));
+  grad.addColorStop(0.72, rgba(rgb, 0.06));
   grad.addColorStop(1, rgba(rgb, 0));
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
   return c;
 }
 
-function createBokehSprite(rgb: [number, number, number], size = 128): HTMLCanvasElement {
+function createBokehSprite(rgb: [number, number, number], size = 96): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = size;
   c.height = size;
@@ -63,9 +62,8 @@ function createBokehSprite(rgb: [number, number, number], size = 128): HTMLCanva
   if (!g) return c;
   const half = size * 0.5;
   const grad = g.createRadialGradient(half, half, 0, half, half, half);
-  grad.addColorStop(0, rgba(rgb, 0.22));
-  grad.addColorStop(0.55, rgba(rgb, 0.1));
-  grad.addColorStop(0.88, rgba(rgb, 0.03));
+  grad.addColorStop(0, rgba(rgb, 0.16));
+  grad.addColorStop(0.55, rgba(rgb, 0.07));
   grad.addColorStop(1, rgba(rgb, 0));
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
@@ -79,20 +77,13 @@ interface SiteBackgroundProps {
 }
 
 type MeshNode = {
-  // Base 3D coordinates around origin (0,0,0)
   bx: number;
   by: number;
   bz: number;
-  // Displaced 3D coordinates (reused each frame)
-  px: number;
-  py: number;
-  pz: number;
-  // Projected screen coords (reused each frame)
   sx: number;
   sy: number;
   sz: number;
   scale: number;
-  // Animation metadata
   phase: number;
   speed: number;
   amp: number;
@@ -104,7 +95,6 @@ type MeshNode = {
 type MeshEdge = {
   a: number;
   b: number;
-  restDist: number;
   secondary: boolean;
 };
 
@@ -131,10 +121,25 @@ type SignalPulse = {
   forward: boolean;
 };
 
+type StarDust = {
+  x: number;
+  y: number;
+  z: number; // 0.05 (near) .. 1.0 (far)
+  px: number;
+  py: number;
+  secondary: boolean;
+};
+
+type RingPoint = {
+  angle: number;
+  radius: number;
+  tick: boolean;
+};
+
 type RainDrop3D = {
   x: number;
   y: number;
-  z: number; // depth layer 0.35 .. 1.15
+  z: number;
   speed: number;
   length: number;
   chars: string[];
@@ -147,13 +152,13 @@ type RainDrop3D = {
 const RAIN_CHARS = "01{}[]<>/=;:+*#$&|~λΣΔΩアイウエオ";
 
 /**
- * Fixed site background with switchable, lag-free interactive 3D engines:
- * - "mesh": 3D geometric tech wire mesh / plexus constellation with pre-computed
- *           edges, signal pulses, subtle faceted triangles, bokeh depth layer,
- *           continuous idle animation, and silky scroll-reactive rotation & scale.
+ * Fixed site background with switchable, lag-free futuristic 3D engines:
+ * - "mesh": Multi-layer 3D tech wire lattice with scroll-driven flight simulation,
+ *           tilted HUD telemetry rings, traveling signal pulses, velocity warp
+ *           star dust, subtle faceted triangles, and continuous idle animation.
  * - "rain": Pre-sorted multi-layer 3D depth digital code rain with smooth scroll
  *           velocity warp and pointer spotlight.
- * - "none": Minimalist dark space with GPU-composited grid and ambient glow.
+ * - "none": Minimalist dark space with GPU-composited grid and quiet glow washes.
  */
 export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -177,7 +182,7 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    // Cap DPR at 1.5 for crisp visuals with dramatically lower fill-rate cost
+    // Cap DPR at 1.5 for crisp visuals with minimal fill-rate cost
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let width = 0;
     let height = 0;
@@ -191,8 +196,8 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     let rgbB: [number, number, number] = hexToRgb(acc2Ref.current);
     let spriteA = createGlowSprite(rgbA, 64);
     let spriteB = createGlowSprite(rgbB, 64);
-    let bokehA = createBokehSprite(rgbA, 128);
-    let bokehB = createBokehSprite(rgbB, 128);
+    let bokehA = createBokehSprite(rgbA, 96);
+    let bokehB = createBokehSprite(rgbB, 96);
     spritesDirtyRef.current = false;
 
     const refreshSprites = () => {
@@ -201,12 +206,12 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       rgbB = hexToRgb(acc2Ref.current);
       spriteA = createGlowSprite(rgbA, 64);
       spriteB = createGlowSprite(rgbB, 64);
-      bokehA = createBokehSprite(rgbA, 128);
-      bokehB = createBokehSprite(rgbB, 128);
+      bokehA = createBokehSprite(rgbA, 96);
+      bokehB = createBokehSprite(rgbB, 96);
       spritesDirtyRef.current = false;
     };
 
-    // ── Interactive Mouse / Touch State (smoothed via exponential lerp) ──
+    // ── Interactive Pointer State (smoothed via exponential lerp) ──
     let targetMouseX = 0;
     let targetMouseY = 0;
     let smoothMouseX = 0;
@@ -215,30 +220,34 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     let pointerPxY = -9999;
     let pointerActive = false;
 
-    // ── Smooth Scroll State (cached maxScroll — zero layout reflow on scroll) ──
+    // ── Smooth Scroll State (cached bounds — ZERO reflow on scroll) ──
     let targetScrollY = 0;
     let smoothScrollY = 0;
     let targetProgress = 0;
     let smoothProgress = 0;
     let scrollVelocity = 0;
+    let smoothVel = 0;
     let cachedMaxScroll = 1;
     let usesStage = false;
 
     const stageEl = document.getElementById("stage");
     const contentEl = document.getElementById("stage-content");
 
-    // ── 3D Wire Mesh State (pre-allocated adjacency graph) ──
+    // ── 3D Futuristic Wire Mesh State (pre-allocated) ──
     let nodes: MeshNode[] = [];
     let edges: MeshEdge[] = [];
     let tris: MeshTri[] = [];
     let bokehs: BokehOrb[] = [];
     let pulses: SignalPulse[] = [];
+    let dust: StarDust[] = [];
+    let ringOuter: RingPoint[] = [];
+    let ringInner: RingPoint[] = [];
 
-    // 4 pre-allocated edge buckets per color to minimize beginPath/stroke calls
+    // Pre-allocated edge buckets (4 alpha levels per accent = 8 stroke calls total)
     const bucketsA: number[][] = [[], [], [], []];
     const bucketsB: number[][] = [[], [], [], []];
 
-    // ── 3D Rain State (sorted once on build) ──
+    // ── 3D Rain State (pre-sorted once at build) ──
     let drops: RainDrop3D[] = [];
 
     const measureScrollBounds = () => {
@@ -255,15 +264,10 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     };
 
     const readScroll = () => {
-      if (usesStage && stageEl) {
-        targetScrollY = stageEl.scrollTop;
-      } else {
-        targetScrollY = window.scrollY || 0;
-      }
+      targetScrollY = usesStage && stageEl ? stageEl.scrollTop : window.scrollY || 0;
       targetProgress = Math.min(1, Math.max(0, targetScrollY / cachedMaxScroll));
     };
 
-    // Observe content height changes so cachedMaxScroll stays exact without per-scroll reflow
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
@@ -292,59 +296,55 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
 
     const buildMesh = () => {
       const isMobile = width < 768;
-      // Compact, tighter 3D wireframe that frames content delicately without overwhelming it
-      const spreadX = Math.max(width * 0.56, 360);
-      const spreadY = Math.max(height * 0.48, 280);
-      const spreadZ = Math.min(Math.max(width * 0.28, 190), 330);
+      // Compact, balanced 3D lattice that frames foreground content cleanly
+      const spreadX = Math.max(width * 0.54, 340);
+      const spreadY = Math.max(height * 0.46, 260);
+      const spreadZ = Math.min(Math.max(width * 0.28, 190), 320);
 
-      const totalNodes = isMobile ? 44 : 76;
+      const totalNodes = isMobile ? 42 : 72;
       nodes = [];
 
-      // Layered distribution: outer geometric shell + inner constellation
       for (let i = 0; i < totalNodes; i++) {
-        const isShell = i < totalNodes * 0.65;
+        const isShell = i < totalNodes * 0.66;
         let bx: number;
         let by: number;
         let bz: number;
 
         if (isShell) {
-          // Structured 3D geodesic ring
-          const ringT = (i / (totalNodes * 0.65)) * Math.PI * 2;
-          const layer = ((i % 4) - 1.5) / 1.5; // -1 .. 1
-          const radScale = 0.68 + Math.random() * 0.36;
+          // Layered geodesic wireframe shell (octahedral/toroidal symmetry)
+          const ringT = (i / (totalNodes * 0.66)) * Math.PI * 2;
+          const layer = ((i % 4) - 1.5) / 1.5;
+          const radScale = 0.68 + Math.sin(ringT * 3) * 0.12 + Math.random() * 0.24;
           bx = Math.cos(ringT) * spreadX * radScale;
-          by = layer * spreadY * 0.85 + (Math.random() - 0.5) * 65;
+          by = layer * spreadY * 0.82 + (Math.random() - 0.5) * 55;
           bz = Math.sin(ringT) * spreadZ * radScale;
         } else {
-          // Sparse inner/mid floating nodes for delicate triangular cross-links
-          bx = (Math.random() - 0.5) * spreadX * 1.25;
-          by = (Math.random() - 0.5) * spreadY * 1.15;
-          bz = (Math.random() - 0.5) * spreadZ * 1.3;
+          // Inner constellation nodes for crisp triangular facets
+          bx = (Math.random() - 0.5) * spreadX * 1.15;
+          by = (Math.random() - 0.5) * spreadY * 1.1;
+          bz = (Math.random() - 0.5) * spreadZ * 1.25;
         }
 
-        const secondary = Math.random() < 0.32;
+        const secondary = Math.random() < 0.34;
         nodes.push({
           bx,
           by,
           bz,
-          px: bx,
-          py: by,
-          pz: bz,
           sx: 0,
           sy: 0,
           sz: 0,
           scale: 1,
           phase: Math.random() * Math.PI * 2,
-          speed: 0.42 + Math.random() * 0.55,
-          amp: 8 + Math.random() * 14,
-          size: isShell ? 1.25 + Math.random() * 1.1 : 0.95 + Math.random() * 0.85,
+          speed: 0.4 + Math.random() * 0.5,
+          amp: 7 + Math.random() * 12,
+          size: isShell ? 1.2 + Math.random() * 1.0 : 0.9 + Math.random() * 0.8,
           secondary,
           alpha: 0.48 + Math.random() * 0.36,
         });
       }
 
-      // Pre-compute edges ONCE on resize (tighter link distance)
-      const maxDist = isMobile ? 195 : 220;
+      // Pre-compute edges ONCE on resize
+      const maxDist = isMobile ? 190 : 215;
       const maxDistSq = maxDist * maxDist;
       const edgeSet = new Set<string>();
       const adj: number[][] = Array.from({ length: nodes.length }, () => []);
@@ -360,9 +360,7 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
           const dy = ni.by - nj.by;
           const dz = ni.bz - nj.bz;
           const dSq = dx * dx + dy * dy + dz * dz;
-          if (dSq < maxDistSq) {
-            candidates.push({ j, dSq });
-          }
+          if (dSq < maxDistSq) candidates.push({ j, dSq });
         }
         candidates.sort((c1, c2) => c1.dSq - c2.dSq);
         const take = Math.min(candidates.length, isMobile ? 3 : 4);
@@ -376,7 +374,6 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
           edges.push({
             a: lo,
             b: hi,
-            restDist: Math.sqrt(candidates[k].dSq),
             secondary: nodes[lo].secondary && nodes[hi].secondary,
           });
           adj[lo].push(hi);
@@ -384,9 +381,9 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
         }
       }
 
-      // Collect subtle translucent triangles for 3D faceted crystal feel
+      // Collect subtle crystal triangles
       tris = [];
-      const maxTris = isMobile ? 16 : 34;
+      const maxTris = isMobile ? 14 : 28;
       for (let i = 0; i < nodes.length && tris.length < maxTris; i++) {
         const nbrs = adj[i];
         for (let x = 0; x < nbrs.length && tris.length < maxTris; x++) {
@@ -402,29 +399,52 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
         }
       }
 
-      // Soft far-background bokeh orbs (like reference image 1)
-      const bokehCount = isMobile ? 7 : 12;
+      // Futuristic precision orbital telemetry rings (projected in 3D)
+      const ringRadiusOuter = Math.min(width, height) * (isMobile ? 0.36 : 0.34);
+      const ringRadiusInner = ringRadiusOuter * 0.72;
+      ringOuter = Array.from({ length: 48 }, (_, i) => ({
+        angle: (i / 48) * Math.PI * 2,
+        radius: ringRadiusOuter,
+        tick: i % 4 === 0,
+      }));
+      ringInner = Array.from({ length: 36 }, (_, i) => ({
+        angle: (i / 36) * Math.PI * 2,
+        radius: ringRadiusInner,
+        tick: i % 3 === 0,
+      }));
+
+      // Far bokeh depth orbs
+      const bokehCount = isMobile ? 5 : 9;
       bokehs = Array.from({ length: bokehCount }, (_, i) => ({
-        x: (Math.random() - 0.5) * spreadX * 1.6,
-        y: (Math.random() - 0.5) * spreadY * 1.5,
-        z: -120 - Math.random() * 260,
-        r: (isMobile ? 48 : 74) + Math.random() * (isMobile ? 55 : 95),
+        x: (Math.random() - 0.5) * spreadX * 1.5,
+        y: (Math.random() - 0.5) * spreadY * 1.4,
+        z: -140 - Math.random() * 240,
+        r: (isMobile ? 42 : 64) + Math.random() * (isMobile ? 46 : 75),
         phase: Math.random() * Math.PI * 2,
-        speed: 0.18 + Math.random() * 0.25,
+        speed: 0.16 + Math.random() * 0.22,
         secondary: i % 2 === 0,
       }));
 
-      // Animated neon signal pulses traveling along mesh wires
-      const pulseCount = isMobile ? 10 : 18;
+      // Animated neon signal pulses racing along mesh wires
+      const pulseCount = isMobile ? 8 : 16;
       pulses =
         edges.length === 0
           ? []
           : Array.from({ length: pulseCount }, () => ({
               edgeIdx: Math.floor(Math.random() * edges.length),
               t: Math.random(),
-              speed: 0.22 + Math.random() * 0.36,
+              speed: 0.24 + Math.random() * 0.38,
               forward: Math.random() > 0.5,
             }));
+
+      // Subtle warp star/data dust that streams past on scroll
+      const dustCount = isMobile ? 28 : 54;
+      dust = Array.from({ length: dustCount }, () => {
+        const x = (Math.random() - 0.5) * 2;
+        const y = (Math.random() - 0.5) * 2;
+        const z = 0.08 + Math.random() * 0.92;
+        return { x, y, z, px: 0, py: 0, secondary: Math.random() < 0.3 };
+      });
     };
 
     const makeDrop = (x: number, randomizeY: boolean): RainDrop3D => {
@@ -456,7 +476,6 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       drops = Array.from({ length: count }, (_, i) =>
         makeDrop(i * colSpacing + (Math.random() - 0.5) * 6, true)
       );
-      // Sort ONCE at build time instead of allocating & sorting every frame
       drops.sort((a, b) => a.z - b.z);
     };
 
@@ -469,11 +488,9 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      if (mode === "mesh") {
-        buildMesh();
-      } else if (mode === "rain") {
-        buildRain();
-      }
+      if (mode === "mesh") buildMesh();
+      else if (mode === "rain") buildRain();
+
       measureScrollBounds();
       readScroll();
     };
@@ -483,10 +500,7 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     window.addEventListener("scroll", readScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerleave", onPointerLeave, { passive: true });
-
-    if (stageEl) {
-      stageEl.addEventListener("scroll", readScroll, { passive: true });
-    }
+    if (stageEl) stageEl.addEventListener("scroll", readScroll, { passive: true });
 
     const onVisibility = () => {
       paused = document.hidden;
@@ -497,23 +511,94 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const updateAmbientLayers = () => {
-      const gx = -smoothMouseX * 14;
-      const gy = -((smoothScrollY * 0.05) % 64) - smoothMouseY * 10;
+      const gx = -smoothMouseX * 12;
+      const gy = -((smoothScrollY * 0.045) % 44) - smoothMouseY * 8;
       if (gridRef.current) {
         gridRef.current.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
       }
       if (orb1Ref.current) {
-        const ox1 = smoothMouseX * 26 + Math.sin(elapsed * 0.25) * 18;
-        const oy1 = smoothMouseY * 20 + smoothProgress * 75;
-        const os1 = 1 + Math.sin(elapsed * 0.35 + smoothProgress * 3) * 0.08;
+        const ox1 = smoothMouseX * 20 + Math.sin(elapsed * 0.24) * 16;
+        const oy1 = smoothMouseY * 16 + smoothProgress * 60;
+        const os1 = 1 + Math.sin(elapsed * 0.3 + smoothProgress * 3) * 0.07;
         orb1Ref.current.style.transform = `translate3d(${ox1.toFixed(1)}px, ${oy1.toFixed(1)}px, 0) scale(${os1.toFixed(3)})`;
       }
       if (orb2Ref.current) {
-        const ox2 = -smoothMouseX * 30 - Math.cos(elapsed * 0.22) * 20;
-        const oy2 = -smoothMouseY * 24 - smoothProgress * 85;
-        const os2 = 1 + Math.cos(elapsed * 0.3 + smoothProgress * 2.5) * 0.1;
+        const ox2 = -smoothMouseX * 24 - Math.cos(elapsed * 0.2) * 18;
+        const oy2 = -smoothMouseY * 18 - smoothProgress * 70;
+        const os2 = 1 + Math.cos(elapsed * 0.28 + smoothProgress * 2.5) * 0.08;
         orb2Ref.current.style.transform = `translate3d(${ox2.toFixed(1)}px, ${oy2.toFixed(1)}px, 0) scale(${os2.toFixed(3)})`;
       }
+    };
+
+    const drawTelemetryRing = (
+      pts: RingPoint[],
+      cx: number,
+      cy: number,
+      fov: number,
+      rx: number,
+      ry: number,
+      rz: number,
+      scaleFactor: number,
+      color: [number, number, number],
+      alpha: number
+    ) => {
+      const cX = Math.cos(rx), sX = Math.sin(rx);
+      const cY = Math.cos(ry), sY = Math.sin(ry);
+      const cZ = Math.cos(rz), sZ = Math.sin(rz);
+
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const wx = Math.cos(p.angle) * p.radius * scaleFactor;
+        const wy = Math.sin(p.angle) * p.radius * scaleFactor;
+        const wz = 0;
+
+        // Z -> Y -> X rotation
+        const x0 = wx * cZ - wy * sZ;
+        const y0 = wx * sZ + wy * cZ;
+        const x1 = x0 * cY - wz * sY;
+        const z1 = x0 * sY + wz * cY;
+        const y2 = y0 * cX - z1 * sX;
+        const z2 = y0 * sX + z1 * cX;
+
+        const persp = fov / Math.max(180, fov + z2 + 280);
+        const sx = cx + x1 * persp;
+        const sy = cy + y2 * persp;
+
+        // Draw segmented dashed arc segments (every other step)
+        if (i % 2 === 0 && i + 1 < pts.length) {
+          const pn = pts[i + 1];
+          const nx = Math.cos(pn.angle) * pn.radius * scaleFactor;
+          const ny = Math.sin(pn.angle) * pn.radius * scaleFactor;
+          const nx0 = nx * cZ - ny * sZ;
+          const ny0 = nx * sZ + ny * cZ;
+          const nx1 = nx0 * cY;
+          const nz1 = nx0 * sY;
+          const ny2 = ny0 * cX - nz1 * sX;
+          const nz2 = ny0 * sX + nz1 * cX;
+          const npersp = fov / Math.max(180, fov + nz2 + 280);
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx + nx1 * npersp, cy + ny2 * npersp);
+        }
+
+        // Precision tick marks on major intervals
+        if (p.tick) {
+          const tx = Math.cos(p.angle) * (p.radius + 7) * scaleFactor;
+          const ty = Math.sin(p.angle) * (p.radius + 7) * scaleFactor;
+          const tx0 = tx * cZ - ty * sZ;
+          const ty0 = tx * sZ + ty * cZ;
+          const tx1 = tx0 * cY;
+          const tz1 = tx0 * sY;
+          const ty2 = ty0 * cX - tz1 * sX;
+          const tz2 = ty0 * sX + tz1 * cX;
+          const tpersp = fov / Math.max(180, fov + tz2 + 280);
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx + tx1 * tpersp, cy + ty2 * tpersp);
+        }
+      }
+      ctx.strokeStyle = rgba(color, alpha);
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
     };
 
     const drawMesh = (dt: number) => {
@@ -522,117 +607,163 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
 
       const cx = width * 0.5;
       const cy = height * 0.5;
-      const fov = Math.max(700, Math.min(width, 1300) * 0.78);
+      const fov = Math.max(680, Math.min(width, 1300) * 0.78);
 
-      // Smooth idle ambient rotation + scroll-reactive 3D rotation
-      const velAbs = Math.min(40, Math.abs(scrollVelocity));
+      const velAbs = Math.min(36, Math.abs(smoothVel));
+      const warpFactor = Math.min(1, velAbs / 18);
+
+      // Continuous idle rotation + scroll-reactive 3D flight simulation
       const rotY =
-        elapsed * 0.095 +
-        smoothProgress * Math.PI * 1.35 +
-        smoothMouseX * 0.26;
+        elapsed * 0.1 +
+        smoothProgress * Math.PI * 1.65 +
+        smoothMouseX * 0.24;
       const rotX =
-        Math.sin(elapsed * 0.28) * 0.09 +
-        (smoothProgress - 0.5) * 0.42 -
-        smoothMouseY * 0.2;
+        Math.sin(elapsed * 0.26) * 0.1 +
+        (smoothProgress - 0.5) * 0.55 -
+        smoothMouseY * 0.18;
       const rotZ =
-        Math.sin(elapsed * 0.14) * 0.04 +
-        smoothProgress * 0.28;
+        Math.sin(elapsed * 0.15) * 0.05 +
+        smoothProgress * 0.36;
 
-      // Dynamic zoom/scale: breathes gently when idle, zooms in/out with scroll ("choto boro")
-      const idleBreath = Math.sin(elapsed * 0.52) * 0.04;
+      // Dynamic zoom/scale breathing ("choto boro") on idle + scroll + velocity
+      const idleBreath = Math.sin(elapsed * 0.5) * 0.04;
       const scrollZoom =
-        Math.sin(smoothProgress * Math.PI * 2) * 0.14 +
+        Math.sin(smoothProgress * Math.PI * 2) * 0.15 +
         Math.sin(smoothProgress * Math.PI) * 0.05;
-      const velZoom = Math.min(0.06, velAbs * 0.002);
-      const meshScale = 0.88 + idleBreath + scrollZoom + velZoom;
+      const velZoom = warpFactor * 0.08;
+      const meshScale = 0.86 + idleBreath + scrollZoom + velZoom;
 
-      // Precompute rotation trig ONCE per frame
-      const cosY = Math.cos(rotY);
-      const sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX);
-      const sinX = Math.sin(rotX);
-      const cosZ = Math.cos(rotZ);
-      const sinZ = Math.sin(rotZ);
+      // Subtle camera flight sway along Y with scroll
+      const camOffsetY = Math.sin(smoothProgress * Math.PI) * -28;
 
-      // ── 1. Far Ambient Bokeh Depth Orbs ──
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+
+      // ── 1. Depth Warp Star / Data Dust (scroll velocity simulation) ──
+      const dustSpeed = (0.045 + smoothVel * 0.012) * dt;
+      ctx.beginPath();
+      for (let i = 0; i < dust.length; i++) {
+        const d = dust[i];
+        d.z -= dustSpeed;
+        if (d.z <= 0.06) {
+          d.z = 1.0;
+          d.x = (Math.random() - 0.5) * 2;
+          d.y = (Math.random() - 0.5) * 2;
+        } else if (d.z > 1.02) {
+          d.z = 0.08;
+        }
+        const invZ = 1 / d.z;
+        const sx = cx + d.x * width * 0.42 * invZ;
+        const sy = cy + d.y * height * 0.42 * invZ;
+        if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) continue;
+
+        const streak = 1 + warpFactor * 10;
+        const dx = (sx - cx) * 0.012 * streak;
+        const dy = (sy - cy) * 0.012 * streak;
+        ctx.moveTo(sx - dx, sy - dy);
+        ctx.lineTo(sx + 0.8, sy + 0.8);
+      }
+      ctx.strokeStyle = rgba(rgbA, 0.22 + warpFactor * 0.26);
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+
+      // ── 2. Far Ambient Bokeh Depth Orbs ──
       for (let i = 0; i < bokehs.length; i++) {
         const b = bokehs[i];
-        const bx = b.x + Math.sin(elapsed * b.speed + b.phase) * 32;
-        const by = b.y + Math.cos(elapsed * b.speed * 0.8 + b.phase) * 24;
-        const bz = b.z;
-        const x1 = bx * cosY * 0.35 - bz * sinY * 0.35;
-        const y1 = by + (smoothProgress - 0.5) * -90;
-        const pScale = fov / Math.max(240, fov + 360);
-        const sx = cx + x1 * pScale * (0.95 + idleBreath);
+        const bx = b.x + Math.sin(elapsed * b.speed + b.phase) * 26;
+        const by = b.y + Math.cos(elapsed * b.speed * 0.8 + b.phase) * 20;
+        const x1 = bx * cosY * 0.3 - b.z * sinY * 0.3;
+        const y1 = by + (smoothProgress - 0.5) * -70;
+        const pScale = fov / Math.max(240, fov + 380);
+        const sx = cx + x1 * pScale * (0.94 + idleBreath);
         const sy = cy + y1 * pScale;
-        const sr = b.r * pScale * (1 + Math.sin(elapsed * 0.6 + b.phase) * 0.1);
+        const sr = b.r * pScale * (1 + Math.sin(elapsed * 0.55 + b.phase) * 0.08);
         ctx.drawImage(b.secondary ? bokehB : bokehA, sx - sr, sy - sr, sr * 2, sr * 2);
       }
 
-      // ── 2. Transform & Project All 3D Mesh Nodes ──
+      // ── 3. Futuristic 3D Tilted Orbital Telemetry Rings ──
+      drawTelemetryRing(
+        ringOuter,
+        cx,
+        cy + camOffsetY,
+        fov,
+        1.15 + smoothProgress * 0.45 + smoothMouseY * 0.14,
+        rotY * 0.55,
+        elapsed * 0.18 + smoothProgress * Math.PI * 0.8,
+        meshScale * 1.06,
+        rgbA,
+        0.16 + warpFactor * 0.12
+      );
+      drawTelemetryRing(
+        ringInner,
+        cx,
+        cy + camOffsetY,
+        fov,
+        0.72 - smoothProgress * 0.38 - smoothMouseY * 0.12,
+        -rotY * 0.72,
+        -elapsed * 0.24 - smoothProgress * Math.PI * 1.1,
+        meshScale * 0.96,
+        rgbB,
+        0.15 + warpFactor * 0.1
+      );
+
+      // ── 4. Transform & Project 3D Mesh Lattice Nodes ──
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        // Continuous organic drift when idle
         const wave = elapsed * n.speed + n.phase;
         const wx = (n.bx + Math.sin(wave) * n.amp) * meshScale;
-        const wy = (n.by + Math.cos(wave * 0.82) * n.amp * 0.85) * meshScale;
-        const wz = (n.bz + Math.sin(wave * 0.68 + 1.2) * n.amp * 0.7) * meshScale;
+        const wy = (n.by + Math.cos(wave * 0.82) * n.amp * 0.8) * meshScale;
+        const wz = (n.bz + Math.sin(wave * 0.65 + 1.1) * n.amp * 0.7) * meshScale;
 
-        // Rotate Z
+        // Z -> Y -> X rotation
         const x0 = wx * cosZ - wy * sinZ;
         const y0 = wx * sinZ + wy * cosZ;
-        // Rotate Y
         const x1 = x0 * cosY - wz * sinY;
         const z1 = x0 * sinY + wz * cosY;
-        // Rotate X
         const y2 = y0 * cosX - z1 * sinX;
         const z2 = y0 * sinX + z1 * cosX;
 
-        const perspective = fov / Math.max(180, fov + z2 + 260);
+        const perspective = fov / Math.max(180, fov + z2 + 270);
         let sx = cx + x1 * perspective;
-        let sy = cy + y2 * perspective;
+        let sy = cy + camOffsetY + y2 * perspective;
 
-        // Subtle pointer magnetic push on nearby nodes
+        // Subtle interactive magnetic push near cursor
         if (pointerActive) {
           const dx = sx - pointerPxX;
           const dy = sy - pointerPxY;
           const dSq = dx * dx + dy * dy;
-          if (dSq < 25600 && dSq > 1) {
+          if (dSq < 22500 && dSq > 1) {
             const d = Math.sqrt(dSq);
-            const push = (1 - d / 160) * 16 * perspective;
+            const push = (1 - d / 150) * 14 * perspective;
             sx += (dx / d) * push;
             sy += (dy / d) * push;
           }
         }
 
-        n.px = wx;
-        n.py = wy;
-        n.pz = z2;
         n.sx = sx;
         n.sy = sy;
         n.sz = z2;
         n.scale = perspective;
       }
 
-      // ── 3. Subtle Translucent Faceted Triangles (3D depth volume) ──
+      // ── 5. Subtle Translucent Faceted Triangles ──
       ctx.beginPath();
       for (let i = 0; i < tris.length; i++) {
         const t = tris[i];
         const a = nodes[t.a];
         const b = nodes[t.b];
         const c = nodes[t.c];
-        // Cull triangles that are too far behind
-        const avgZ = (a.sz + b.sz + c.sz) * 0.333;
-        if (avgZ > 220) continue;
+        if ((a.sz + b.sz + c.sz) * 0.333 > 200) continue;
         ctx.moveTo(a.sx, a.sy);
         ctx.lineTo(b.sx, b.sy);
         ctx.lineTo(c.sx, c.sy);
         ctx.closePath();
       }
-      ctx.fillStyle = rgba(rgbB, 0.012);
+      ctx.fillStyle = rgba(rgbB, 0.015 + warpFactor * 0.012);
       ctx.fill();
 
-      // ── 4. Batched Wireframe Edges (4 alpha buckets = only 8 stroke calls total!) ──
+      // ── 6. Batched Wireframe Edges (only 8 stroke calls total!) ──
       for (let b = 0; b < 4; b++) {
         bucketsA[b].length = 0;
         bucketsB[b].length = 0;
@@ -643,15 +774,14 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
         const na = nodes[e.a];
         const nb = nodes[e.b];
         const avgZ = (na.sz + nb.sz) * 0.5;
-        // Depth visibility factor (0 = far, 1 = near)
         const depthF = Math.max(0, Math.min(1, 0.62 - avgZ / 620));
         const bucketIdx = depthF > 0.72 ? 3 : depthF > 0.48 ? 2 : depthF > 0.25 ? 1 : 0;
         const target = e.secondary ? bucketsB[bucketIdx] : bucketsA[bucketIdx];
         target.push(na.sx, na.sy, nb.sx, nb.sy);
       }
 
-      const alphaLevels = [0.04, 0.10, 0.19, 0.30];
-      const widthLevels = [0.45, 0.6, 0.75, 0.95];
+      const alphaLevels = [0.05, 0.11, 0.20, 0.32];
+      const widthLevels = [0.45, 0.6, 0.78, 1.0];
 
       for (let b = 0; b < 4; b++) {
         const arrA = bucketsA[b];
@@ -679,9 +809,9 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
         }
       }
 
-      // ── 5. Signal Pulses Traveling Along Mesh Wires ──
+      // ── 7. Neon Signal Pulses Traveling Along Mesh Wires ──
       if (edges.length > 0) {
-        const speedBoost = 1 + Math.min(2.2, velAbs * 0.08);
+        const speedBoost = 1 + warpFactor * 2.8;
         for (let i = 0; i < pulses.length; i++) {
           const p = pulses[i];
           p.t += p.speed * speedBoost * dt;
@@ -697,20 +827,20 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
           const px = na.sx + (nb.sx - na.sx) * frac;
           const py = na.sy + (nb.sy - na.sy) * frac;
           const pScale = (na.scale + nb.scale) * 0.5;
-          const r = 4.6 * pScale;
+          const r = 4.8 * pScale;
           ctx.drawImage(e.secondary ? spriteB : spriteA, px - r, py - r, r * 2, r * 2);
         }
       }
 
-      // ── 6. Glowing Vertex Nodes (fast GPU sprite blit) ──
+      // ── 8. Glowing Vertex Nodes (fast sprite blit) ──
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        if (n.sx < -40 || n.sx > width + 40 || n.sy < -40 || n.sy > height + 40) continue;
+        if (n.sx < -32 || n.sx > width + 32 || n.sy < -32 || n.sy > height + 32) continue;
 
         const depthF = Math.max(0.18, Math.min(1, 0.65 - n.sz / 620));
         const pulse = 0.94 + Math.sin(elapsed * 2.0 + n.phase) * 0.1;
-        const glowR = n.size * (2.6 + depthF * 1.8) * n.scale * pulse;
-        ctx.globalAlpha = Math.min(0.85, n.alpha * depthF * 0.8);
+        const glowR = n.size * (2.6 + depthF * 1.9) * n.scale * pulse;
+        ctx.globalAlpha = Math.min(0.88, n.alpha * depthF * 0.82);
         ctx.drawImage(
           n.secondary ? spriteB : spriteA,
           n.sx - glowR,
@@ -726,9 +856,9 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       refreshSprites();
       ctx.clearRect(0, 0, width, height);
 
-      const velBoost = 1 + Math.min(3.2, Math.abs(scrollVelocity) * 0.085);
-      const tiltX = smoothMouseX * 16;
-      const scrollScale = 1 + Math.sin(smoothProgress * Math.PI * 2) * 0.06;
+      const velBoost = 1 + Math.min(3.0, Math.abs(smoothVel) * 0.08);
+      const tiltX = smoothMouseX * 14;
+      const scrollScale = 1 + Math.sin(smoothProgress * Math.PI * 2) * 0.05;
 
       ctx.textBaseline = "top";
 
@@ -795,10 +925,14 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       prevTime = timestamp;
       elapsed += dt;
 
-      // Frame-rate independent smoothing — fast enough to track Lenis tightly with zero lag
+      // Read scrollTop directly from cached container once per frame (zero reflow!)
+      readScroll();
+
+      // Tight exponential smoothing — tracks Lenis smoothly with zero rubber-band lag
       const mouseLerp = 1 - Math.exp(-6.0 * dt);
-      const scrollLerp = 1 - Math.exp(-14.0 * dt);
-      const progLerp = 1 - Math.exp(-12.0 * dt);
+      const scrollLerp = 1 - Math.exp(-16.0 * dt);
+      const progLerp = 1 - Math.exp(-14.0 * dt);
+      const velLerp = 1 - Math.exp(-10.0 * dt);
 
       smoothMouseX += (targetMouseX - smoothMouseX) * mouseLerp;
       smoothMouseY += (targetMouseY - smoothMouseY) * mouseLerp;
@@ -807,16 +941,13 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       smoothScrollY += (targetScrollY - smoothScrollY) * scrollLerp;
       smoothProgress += (targetProgress - smoothProgress) * progLerp;
       scrollVelocity = (smoothScrollY - prevScroll) / (dt * 60);
+      smoothVel += (scrollVelocity - smoothVel) * velLerp;
 
       updateAmbientLayers();
 
-      if (mode === "mesh") {
-        drawMesh(dt);
-      } else if (mode === "rain") {
-        drawRain(dt);
-      } else {
-        ctx.clearRect(0, 0, width, height);
-      }
+      if (mode === "mesh") drawMesh(dt);
+      else if (mode === "rain") drawRain(dt);
+      else ctx.clearRect(0, 0, width, height);
     };
 
     if (reduceMotion) {
@@ -834,12 +965,8 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
-      if (stageEl) {
-        stageEl.removeEventListener("scroll", readScroll);
-      }
-      if (ro) {
-        ro.disconnect();
-      }
+      if (stageEl) stageEl.removeEventListener("scroll", readScroll);
+      if (ro) ro.disconnect();
     };
   }, [mode]);
 
@@ -855,36 +982,36 @@ export function SiteBackground({ accent, secondaryAccent, mode }: SiteBackground
       <canvas
         ref={canvasRef}
         className={`absolute inset-0 transition-opacity duration-700 ${
-          mode === "none" ? "opacity-0" : mode === "rain" ? "opacity-[0.30]" : "opacity-[0.55]"
+          mode === "none" ? "opacity-0" : mode === "rain" ? "opacity-[0.30]" : "opacity-[0.62]"
         }`}
       />
 
-      {/* Center content-protection vignette so foreground text stays effortless to read */}
+      {/* Center content-protection vignette so foreground text stays crystal clear */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 68% 64% at 50% 48%, rgba(3,5,15,0.62) 0%, rgba(3,5,15,0.28) 58%, transparent 100%)",
+            "radial-gradient(ellipse 68% 64% at 50% 48%, rgba(3,5,15,0.58) 0%, rgba(3,5,15,0.24) 58%, transparent 100%)",
         }}
       />
 
       {/* Parallax Cyber Grid Mask Overlay */}
       <div
         ref={gridRef}
-        className="absolute -inset-16 grid-bg opacity-45 will-change-transform"
+        className="absolute -inset-16 grid-bg opacity-40 will-change-transform"
       />
 
-      {/* Subtle depth ambient washes — kept quiet so the wire mesh leads */}
+      {/* Quiet depth ambient washes */}
       <div
         ref={orb1Ref}
-        className="absolute -top-48 -left-48 w-[640px] h-[640px] rounded-full opacity-[0.12] pointer-events-none will-change-transform"
+        className="absolute -top-48 -left-48 w-[620px] h-[620px] rounded-full opacity-[0.11] pointer-events-none will-change-transform"
         style={{
           background: `radial-gradient(circle, ${primaryColor} 0%, transparent 66%)`,
         }}
       />
       <div
         ref={orb2Ref}
-        className="absolute -bottom-56 -right-48 w-[720px] h-[720px] rounded-full opacity-[0.10] pointer-events-none will-change-transform"
+        className="absolute -bottom-56 -right-48 w-[700px] h-[700px] rounded-full opacity-[0.09] pointer-events-none will-change-transform"
         style={{
           background: `radial-gradient(circle, ${secondaryColor} 0%, transparent 66%)`,
         }}

@@ -9,58 +9,105 @@ const SECTION_ELEMENT_ID: Record<string, string> = {
 };
 
 /**
- * Tracks which `#anchor` section the visitor is looking at.
+ * Tracks which `#anchor` section the visitor is looking at with ZERO layout reflow on scroll.
  *
- * Uses IntersectionObserver with the `#stage` scroll container as root,
- * since `body { overflow: hidden }` and all scrolling happens inside `#stage`.
- * Reports the nav href (not the raw element id) so `activeSection === item.href`
- * always matches, whichever alias form the saved navigation uses.
+ * Pre-caches every section's top offset relative to `#stage` whenever sizes change
+ * (via ResizeObserver), then compares `stage.scrollTop` against those cached numbers
+ * inside a single rAF-deduplicated scroll handler.
  */
 export function useActiveSection(hrefs: string[]): string {
   const [active, setActive] = useState("");
   const key = hrefs.join("|");
-  const cleanupRef = useRef<(() => void) | null>(null);
+  const activeRef = useRef("");
 
   useEffect(() => {
     const anchors = key.split("|").filter((href) => href.startsWith("#"));
+    const stage = document.getElementById("stage");
+    const content = document.getElementById("stage-content");
 
-    // Resolve each href to the element to observe, keeping a back-map to the href.
-    const hrefByElementId = new Map<string, string>();
-    const targets: HTMLElement[] = [];
+    const entries: Array<{ el: HTMLElement; href: string }> = [];
+    const seen = new Set<string>();
     for (const href of anchors) {
       const el = document.getElementById(SECTION_ELEMENT_ID[href] ?? href.slice(1));
-      if (el && !hrefByElementId.has(el.id)) {
-        hrefByElementId.set(el.id, href);
-        targets.push(el);
+      if (el && !seen.has(el.id)) {
+        seen.add(el.id);
+        entries.push({ el, href });
       }
     }
 
-    if (targets.length === 0) return;
+    if (entries.length === 0) return;
 
-    const stage = document.getElementById("stage");
+    // Cached offsetTops relative to #stage (computed outside scroll loop)
+    let offsets: Array<{ top: number; href: string }> = [];
+    let threshold = 160;
+
+    const measure = () => {
+      const stageTop = stage ? stage.getBoundingClientRect().top : 0;
+      const stageScroll = stage ? stage.scrollTop : window.scrollY;
+      const rootH = stage ? stage.clientHeight : window.innerHeight;
+      threshold = Math.min(180, rootH * 0.35);
+
+      offsets = entries.map(({ el, href }) => ({
+        top: el.getBoundingClientRect().top - stageTop + stageScroll,
+        href,
+      }));
+      offsets.sort((a, b) => a.top - b.top);
+    };
+
     const compute = () => {
-      const rootTop = stage?.getBoundingClientRect().top ?? 0;
-      const rootH = stage?.clientHeight ?? window.innerHeight;
-      const line = rootTop + Math.min(160, rootH * 0.4);
-      let current = targets[0];
-      for (const el of targets) {
-        if (el.getBoundingClientRect().top <= line) current = el;
+      const scrollTop = stage ? stage.scrollTop : window.scrollY;
+      const line = scrollTop + threshold;
+      let current = offsets[0]?.href ?? "";
+      for (let i = 0; i < offsets.length; i++) {
+        if (offsets[i].top <= line) {
+          current = offsets[i].href;
+        } else {
+          break;
+        }
       }
-      const href = current ? hrefByElementId.get(current.id) : undefined;
-      if (href) setActive(href);
+      if (current && current !== activeRef.current) {
+        activeRef.current = current;
+        setActive(current);
+      }
     };
+
+    measure();
     compute();
-    const raf = () => requestAnimationFrame(compute);
-    stage?.addEventListener("scroll", raf, { passive: true });
-    window.addEventListener("resize", raf);
-    cleanupRef.current = () => {
-      stage?.removeEventListener("scroll", raf);
-      window.removeEventListener("resize", raf);
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        compute();
+      });
     };
+
+    const onResize = () => {
+      measure();
+      compute();
+    };
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(onResize);
+      if (stage) ro.observe(stage);
+      if (content) ro.observe(content);
+    }
+
+    if (stage) {
+      stage.addEventListener("scroll", onScroll, { passive: true });
+    } else {
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
+    window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
-      cleanupRef.current?.();
-      cleanupRef.current = null;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      if (stage) stage.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, [key]);
 
