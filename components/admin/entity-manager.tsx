@@ -370,7 +370,7 @@ function CollectionEditor({
     () =>
       type.fields
         .filter((field) => field.name !== type.titleField)
-        .filter((field) => ["string", "slug", "url"].includes(field.kind))
+        .filter((field) => ["string", "slug", "url", "asset"].includes(field.kind))
         .slice(0, 2),
     [type.fields, type.titleField],
   );

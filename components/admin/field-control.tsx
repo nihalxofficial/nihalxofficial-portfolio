@@ -85,6 +85,8 @@ function ScalarControl({
       ? "lowercase, numbers, dashes"
       : field.kind === "url"
         ? "valid url"
+        : field.kind === "asset"
+          ? "asset path or url"
         : field.max
           ? `max ${field.max} chars`
           : undefined;
@@ -94,6 +96,8 @@ function ScalarControl({
       ? "e.g. project-slug"
       : field.kind === "url"
         ? "https://..."
+        : field.kind === "asset"
+          ? "/project-images/showcase/Name.png or https://..."
         : field.kind === "date"
           ? "YYYY-MM-DD"
           : field.kind === "number"
@@ -407,6 +411,7 @@ export function FieldControl(props: FieldControlProps) {
       return <BooleanControl {...props} />;
     case "enum":
       return <EnumControl {...props} />;
+    case "assetList":
     case "list":
       return <ListControl {...props} />;
     case "object":

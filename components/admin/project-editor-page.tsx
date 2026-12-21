@@ -27,6 +27,19 @@ const inputCls =
 const labelCls = "font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5";
 const helperCls = "font-mono text-[10px] text-slate-500 mt-1 block";
 
+/** Local asset path (domain-independent) or absolute http(s) URL only. */
+function isValidAsset(value: string): boolean {
+  const v = value.trim();
+  if (!v) return true;
+  if (v.startsWith("/") && !v.startsWith("//")) return !/[\s<>"]/.test(v);
+  try {
+    const url = new URL(v);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function ProjectAddPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -100,6 +113,10 @@ export function ProjectAddPage() {
 
   function addScreenshotUrl() {
     const trimmed = newScreenshotUrl.trim();
+    if (trimmed && !isValidAsset(trimmed)) {
+      setError("Screenshot must be a local asset path (/project-images/...) or an http(s) URL");
+      return;
+    }
     if (trimmed && !screenshots.includes(trimmed)) {
       setScreenshots([...screenshots, trimmed]);
       setNewScreenshotUrl("");
@@ -169,6 +186,10 @@ export function ProjectAddPage() {
     }
     if (!shortDescription.trim()) {
       setError("Short description is required");
+      return;
+    }
+    if (!isValidAsset(thumbnailUrl) || screenshots.some((s) => !isValidAsset(s))) {
+      setError("Thumbnail/screenshots must be local asset paths (/project-images/...) or http(s) URLs");
       return;
     }
 
@@ -547,10 +568,11 @@ export function ProjectAddPage() {
               </div>
 
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 value={thumbnailUrl}
                 onChange={(e) => setThumbnailUrl(e.target.value)}
-                placeholder="Or paste direct image URL (https://…)"
+                placeholder="Asset path (/project-images/showcase/Name.png) or https://…"
                 className={inputCls}
               />
             </div>
@@ -581,10 +603,11 @@ export function ProjectAddPage() {
 
               <div className="flex gap-2">
                 <input
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={newScreenshotUrl}
                   onChange={(e) => setNewScreenshotUrl(e.target.value)}
-                  placeholder="Or paste screenshot URL…"
+                  placeholder="Asset path (/project-images/…) or https://…"
                   className={inputCls}
                 />
                 <button

@@ -10,6 +10,8 @@ export type FieldKind =
   | "text"
   | "slug"
   | "url"
+  | "asset"
+  | "assetList"
   | "list"
   | "boolean"
   | "number"

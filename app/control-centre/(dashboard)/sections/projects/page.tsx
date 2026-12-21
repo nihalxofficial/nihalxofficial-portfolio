@@ -344,11 +344,11 @@ export default function ProjectsManagerPage() {
                 <label className={labelCls}>Thumbnail URL</label>
                 <Input
                   className={inputCls}
-                  placeholder="https://i.ibb.co/..."
+                  placeholder="/project-images/showcase/Name.png or https://..."
                   value={formData.thumbnailUrl || ""}
                   onChange={(e) => setFormData({ ...formData, thumbnailUrl: e.target.value })}
                 />
-                <p className="text-[11px] text-faint">Main project thumbnail (recommended: 1200x800px)</p>
+                <p className="text-[11px] text-faint">Local asset path stays valid if the domain changes (recommended: 1600x1000px)</p>
               </div>
 
               <div className="space-y-1">
@@ -356,7 +356,7 @@ export default function ProjectsManagerPage() {
                 <TextArea
                   rows={6}
                   className={inputCls + " resize-y"}
-                  placeholder={"https://i.ibb.co/screenshot1.png\nhttps://i.ibb.co/screenshot2.png"}
+                  placeholder={"/project-images/showcase/Name-home.png\n/project-images/showcase/Name-details.png"}
                   value={formData.screenshots?.join("\n") || ""}
                   onChange={(e) =>
                     setFormData({
