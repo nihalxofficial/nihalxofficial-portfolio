@@ -9,7 +9,6 @@ import { Icon } from "@/components/ui/icon";
 import { createContent } from "@/lib/admin";
 import { uploadImageFile } from "@/components/admin/settings/settings-utils";
 import { CategoryPicker } from "@/components/admin/category-picker";
-import { MAIN_CATEGORIES } from "@/lib/categories";
 
 
 const inputCls =
@@ -156,7 +155,7 @@ export function ProjectAddPage() {
     if (typeof fields.title === "string") handleTitleChange(fields.title);
     if (typeof fields.slug === "string") setSlug(fields.slug);
     if (Array.isArray(fields.categories)) {
-      const picked = fields.categories.map(String).filter((c) => (MAIN_CATEGORIES as readonly string[]).includes(c)).slice(0, 3);
+      const picked = fields.categories.map(String).slice(0, 3);
       if (picked.length > 0) setCategories(picked);
     }
     setShortDescription(text("shortDescription"));

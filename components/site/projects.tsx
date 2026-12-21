@@ -69,11 +69,13 @@ function StatusBadge({ status }: { status?: string }) {
 
 export function Projects({
   projects,
+  categoryNames,
   total,
   section,
   index,
 }: {
   projects: Project[];
+  categoryNames?: string[];
   total?: number;
   section?: SectionMeta;
   index: number;
@@ -85,8 +87,12 @@ export function Projects({
   // Unique categories
   const categories = useMemo(() => {
     const used = new Set(projects.flatMap((p) => projectCategories(p)));
-    return ["ALL", ...MAIN_CATEGORIES.filter((c) => used.has(c))];
-  }, [projects]);
+    const ordered =
+      categoryNames && categoryNames.length > 0 ? categoryNames : [...MAIN_CATEGORIES];
+    const known = ordered.filter((c) => used.has(c));
+    const extra = [...used].filter((c) => !ordered.includes(c));
+    return ["ALL", ...known, ...extra];
+  }, [projects, categoryNames]);
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {

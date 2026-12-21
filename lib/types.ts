@@ -289,6 +289,7 @@ export interface Portfolio {
   skills: SkillGroup[];
   services: Service[];
   projects: Project[];
+  categories?: import("./categories").ProjectCategory[];
   experience: Experience[];
   education: Education[];
   certifications: Certification[];

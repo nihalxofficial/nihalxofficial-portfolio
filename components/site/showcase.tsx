@@ -42,10 +42,13 @@ function hostOf(project: Project): string {
  */
 export function Showcase({
   projects,
+  categoryNames,
   section,
   index,
 }: {
   projects: Project[];
+  /** Dashboard category names in DB order; fallback list if absent. */
+  categoryNames?: string[];
   section?: SectionMeta;
   index: number;
 }) {
@@ -54,12 +57,16 @@ export function Showcase({
   const [activeSlug, setActiveSlug] = useState("");
   const [lightbox, setLightbox] = useState<LightboxState>(null);
 
-  // Main categories only, in main-list order; "Client Project" appears
-  // only when a project actually uses it.
+  // Dashboard categories in DB order, only ones a project actually uses
+  // (so "Client Project" appears only for client-ready work).
   const categories = useMemo(() => {
     const used = new Set(projects.flatMap((p) => projectCategories(p)));
-    return ["All", ...MAIN_CATEGORIES.filter((c) => used.has(c))];
-  }, [projects]);
+    const ordered =
+      categoryNames && categoryNames.length > 0 ? categoryNames : [...MAIN_CATEGORIES];
+    const known = ordered.filter((c) => used.has(c));
+    const extra = [...used].filter((c) => !ordered.includes(c));
+    return ["All", ...known, ...extra];
+  }, [projects, categoryNames]);
 
   const technologies = useMemo(() => {
     const counts = new Map<string, number>();

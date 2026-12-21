@@ -8,7 +8,7 @@ import { listContent, createContent, updateContent, deleteContent } from "@/lib/
 import { Input, Switch, TextArea } from "@heroui/react";
 import { AiGenerate, FormAlert, useConfirm } from "@/components/admin/ui";
 import { CategoryPicker } from "@/components/admin/category-picker";
-import { MAIN_CATEGORIES, projectCategories } from "@/lib/categories";
+import { projectCategories } from "@/lib/categories";
 
 interface Project {
   _id: string;
@@ -245,10 +245,8 @@ export default function ProjectsManagerPage() {
             onApply={(fields) => {
               const safe = { ...fields };
               if (Array.isArray(safe.categories)) {
-                safe.categories = safe.categories
-                  .map(String)
-                  .filter((c) => (MAIN_CATEGORIES as readonly string[]).includes(c))
-                  .slice(0, 3);
+                // Dashboard categories only; server validates against DB.
+                safe.categories = safe.categories.map(String).slice(0, 3);
               }
               delete safe.category;
               setFormData((prev) => ({ ...prev, ...safe }));

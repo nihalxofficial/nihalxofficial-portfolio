@@ -55,6 +55,7 @@ const CONTENT: NavGroup = {
     { href: adminHref("sections/skills"), label: "Skills", icon: "Wrench", entity: "skills" },
     { href: adminHref("sections/services"), label: "Services", icon: "Layers", entity: "services" },
     { href: adminHref("sections/projects"), label: "Projects", icon: "FolderKanban", entity: "projects" },
+    { href: adminHref("categories"), label: "Project Categories", icon: "Tags" },
     { href: adminHref("sections/experience"), label: "Experience", icon: "Briefcase", entity: "experience" },
     { href: adminHref("sections/education"), label: "Education", icon: "GraduationCap", entity: "education" },
     { href: adminHref("sections/certifications"), label: "Certifications", icon: "Award", entity: "certifications" },

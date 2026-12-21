@@ -1,9 +1,15 @@
 "use client";
 
-import { MAIN_CATEGORIES } from "@/lib/categories";
+import { useEffect, useState } from "react";
+import { MAIN_CATEGORIES, fetchCategoryNames } from "@/lib/categories";
 
-/** Checkbox picker for the main categories: pick 2-3 per project.
- * "Client Project" is for future client-ready work, combined with others. */
+/**
+ * Multi-select category picker for projects: pick 2-3.
+ * Options are exactly the dashboard categories (Control Centre →
+ * Categories, stored in the DB) — a category added there appears here
+ * immediately. The hardcoded main list is only the fallback shown
+ * before the DB seed/API is reachable.
+ */
 export function CategoryPicker({
   value,
   onChange,
@@ -13,19 +19,35 @@ export function CategoryPicker({
   onChange: (next: string[]) => void;
   disabled?: boolean;
 }) {
+  const [options, setOptions] = useState<string[]>([...MAIN_CATEGORIES]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchCategoryNames().then((names) => {
+      if (!cancelled && names.length > 0) setOptions(names);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Keep already-selected names visible even if they were renamed/deleted
+  // in the dashboard after this project was saved.
+  const allOptions = [...options, ...value.filter((c) => !options.includes(c))];
+
   function toggle(cat: string) {
     if (value.includes(cat)) {
       onChange(value.filter((c) => c !== cat));
     } else if (value.length < 3) {
-      // Keep main-list order so category (= first) stays predictable.
-      onChange(MAIN_CATEGORIES.filter((c) => c === cat || value.includes(c)));
+      // Keep dashboard order so category (= first) stays predictable.
+      onChange(allOptions.filter((c) => c === cat || value.includes(c)));
     }
   }
 
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        {MAIN_CATEGORIES.map((cat) => {
+        {allOptions.map((cat) => {
           const checked = value.includes(cat);
           const blocked = !checked && value.length >= 3;
           return (
@@ -50,8 +72,8 @@ export function CategoryPicker({
         })}
       </div>
       <p className="mt-1.5 font-mono text-[10px] text-slate-500">
-        Pick 2-3 main categories ({value.length}/3). Client Project is for client-ready work,
-        combined with other categories.
+        Pick 2-3 categories ({value.length}/3). Manage the list in Categories.
+        Client Project is for client-ready work, combined with other categories.
       </p>
     </div>
   );

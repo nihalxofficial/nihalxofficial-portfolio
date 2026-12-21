@@ -108,7 +108,12 @@ export default async function Page() {
 
       {show("showcase") ? (
         <section className="mb-16">
-          <Showcase projects={data.projects} section={meta("showcase")} index={at("showcase")} />
+          <Showcase
+            projects={data.projects}
+            categoryNames={data.categories?.map((c) => c.name)}
+            section={meta("showcase")}
+            index={at("showcase")}
+          />
         </section>
       ) : null}
 

@@ -11,3 +11,4 @@ export * from "./messages";
 export * from "./media";
 export * from "./analytics";
 export * from "./settings";
+export * from "./categories";
