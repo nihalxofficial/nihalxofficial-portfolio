@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { SkillIcon } from "@/components/site/skills";
 import type { Project, SectionMeta } from "@/lib/types";
+import { MAIN_CATEGORIES, projectCategories } from "@/lib/categories";
 
 /* ── 3-D tilt card wrapper ─────────────────────────────────────────────── */
 function Tilt({
@@ -83,22 +84,19 @@ export function Projects({
 
   // Unique categories
   const categories = useMemo(() => {
-    const set = new Set<string>();
-    projects.forEach((p) => {
-      if (p.category) set.add(p.category);
-    });
-    return ["ALL", ...Array.from(set)];
+    const used = new Set(projects.flatMap((p) => projectCategories(p)));
+    return ["ALL", ...MAIN_CATEGORIES.filter((c) => used.has(c))];
   }, [projects]);
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
-      const matchesCat = selectedCat === "ALL" || p.category === selectedCat;
+      const matchesCat = selectedCat === "ALL" || projectCategories(p).includes(selectedCat);
       if (!matchesCat) return false;
       if (!query.trim()) return true;
       const q = query.toLowerCase();
       return (
         p.title.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
+        projectCategories(p).some((c) => c.toLowerCase().includes(q)) ||
         p.shortDescription?.toLowerCase().includes(q) ||
         p.techStack.some((t) => t.toLowerCase().includes(q))
       );
@@ -181,7 +179,7 @@ export function Projects({
           const count =
             cat === "ALL"
               ? projects.length
-              : projects.filter((p) => p.category === cat).length;
+              : projects.filter((p) => projectCategories(p).includes(cat)).length;
           return (
             <button
               key={cat}
@@ -261,7 +259,7 @@ export function Projects({
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                   <span className="text-acc font-semibold uppercase tracking-wider">
-                    // case_file: 01 · {flagship.category}
+                    // case_file: 01 · {projectCategories(flagship).join(" · ")}
                   </span>
                   <StatusBadge status="Live" />
                 </div>
@@ -401,7 +399,7 @@ export function Projects({
 
                         {/* Category & Status Badges */}
                         <span className="absolute left-3 top-8 rounded-full border border-white/10 bg-black/70 px-2 py-0.5 font-mono text-[9.5px] text-acc backdrop-blur">
-                          {project.category}
+                          {projectCategories(project).join(" · ")}
                         </span>
                         <span className="absolute right-3 top-8">
                           <StatusBadge status="live" />
@@ -518,7 +516,7 @@ export function Projects({
                   )}
 
                   <span className="absolute left-3 top-8 rounded-full border border-white/10 bg-black/70 px-2 py-0.5 font-mono text-[9.5px] text-acc backdrop-blur">
-                    {project.category}
+                    {projectCategories(project).join(" · ")}
                   </span>
                   <span className="absolute right-3 top-8">
                     <StatusBadge status="live" />

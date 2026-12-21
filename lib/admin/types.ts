@@ -16,6 +16,7 @@ export type FieldKind =
   | "boolean"
   | "number"
   | "enum"
+  | "categories"
   | "date"
   | "object"
   | "objectList";

@@ -95,7 +95,10 @@ export interface Project extends DocMeta {
   description: string;
   thumbnailUrl: string;
   screenshots: string[];
+  /** Legacy single category = categories[0]. */
   category: string;
+  /** 2-3 main categories (see lib/categories.ts). */
+  categories?: string[];
   techStack: string[];
   features: string[];
   challenges: string;

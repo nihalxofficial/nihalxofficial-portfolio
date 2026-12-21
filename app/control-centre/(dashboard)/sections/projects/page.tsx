@@ -5,8 +5,10 @@ import Link from "next/link";
 import { DashboardCard, LoadingState, ErrorState, EmptyState } from "@/components/admin/dashboard-card";
 import { Icon } from "@/components/ui/icon";
 import { listContent, createContent, updateContent, deleteContent } from "@/lib/admin";
-import { Input, ListBoxItem, Select, Switch, TextArea } from "@heroui/react";
+import { Input, Switch, TextArea } from "@heroui/react";
 import { AiGenerate, FormAlert, useConfirm } from "@/components/admin/ui";
+import { CategoryPicker } from "@/components/admin/category-picker";
+import { MAIN_CATEGORIES, projectCategories } from "@/lib/categories";
 
 interface Project {
   _id: string;
@@ -17,6 +19,7 @@ interface Project {
   thumbnailUrl: string;
   screenshots: string[];
   category: string;
+  categories?: string[];
   techStack: string[];
   features: string[];
   challenges: string;
@@ -34,20 +37,6 @@ interface Project {
   };
 }
 
-const CATEGORIES = [
-  "Full-Stack System",
-  "Web Application",
-  "Mobile App",
-  "E-Commerce",
-  "Dashboard",
-  "Portfolio",
-  "Landing Page",
-  "API / Backend",
-  "Desktop App",
-  "Cloud & DevOps",
-  "AI / ML Tool",
-  "Other",
-];
 
 const inputCls = "w-full rounded-lg border border-line bg-surface-2/40 px-3 py-2 text-[13px] text-ink placeholder:text-faint focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/30";
 const labelCls = "block text-[12px] font-medium text-muted";
@@ -59,18 +48,6 @@ const btnDanger = "inline-flex items-center gap-1.5 rounded-lg border border-tra
 export default function ProjectsManagerPage() {
   const confirm = useConfirm();
   const [projects, setProjects] = useState<Project[]>([]);
-  // Older records may carry a category that is no longer in the preset list.
-  // Keep those selectable instead of rendering a value the Select has no option for.
-  const categoryOptions = useMemo(
-    () =>
-      Array.from(
-        new Set([
-          ...CATEGORIES,
-          ...projects.map((project) => project.category).filter(Boolean),
-        ]),
-      ),
-    [projects],
-  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -198,7 +175,8 @@ export default function ProjectsManagerPage() {
       description: "",
       thumbnailUrl: "",
       screenshots: [],
-      category: "Web Application",
+      category: "Platform",
+      categories: ["Platform"],
       techStack: [],
       features: [],
       challenges: "",
@@ -263,9 +241,14 @@ export default function ProjectsManagerPage() {
             current={formData}
             disabled={saving}
             onApply={(fields) => {
-              // The category select only accepts the fixed list below.
               const safe = { ...fields };
-              if (safe.category && !CATEGORIES.includes(String(safe.category))) delete safe.category;
+              if (Array.isArray(safe.categories)) {
+                safe.categories = safe.categories
+                  .map(String)
+                  .filter((c) => (MAIN_CATEGORIES as readonly string[]).includes(c))
+                  .slice(0, 3);
+              }
+              delete safe.category;
               setFormData((prev) => ({ ...prev, ...safe }));
             }}
           />
@@ -323,16 +306,13 @@ export default function ProjectsManagerPage() {
               </div>
 
               <div className="space-y-1">
-                <label className={labelCls}>Category</label>
-                <Select
-                  value={formData.category || "Web Application"}
-                  onChange={(next: unknown) => setFormData({ ...formData, category: String(next) })}
-                  className={inputCls}
-                >
-                  {categoryOptions.map((cat) => (
-                    <ListBoxItem key={cat} value={cat}>{cat}</ListBoxItem>
-                  ))}
-                </Select>
+                <label className={labelCls}>Categories</label>
+                <CategoryPicker
+                  value={projectCategories({ category: formData.category, categories: formData.categories })}
+                  onChange={(next) =>
+                    setFormData({ ...formData, categories: next, category: next[0] ?? "Platform" })
+                  }
+                />
               </div>
             </div>
           </DashboardCard>
@@ -590,7 +570,7 @@ export default function ProjectsManagerPage() {
                         <h3 className="font-semibold text-[15px] text-ink line-clamp-1">
                           {project.title}
                         </h3>
-                        <p className="mt-1 text-[12px] text-muted">{project.category}</p>
+                        <p className="mt-1 text-[12px] text-muted">{projectCategories(project).join(" · ")}</p>
                         <p className="mt-2 text-[13px] text-muted line-clamp-2">
                           {project.shortDescription}
                         </p>

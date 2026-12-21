@@ -23,6 +23,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { Project } from "@/lib/types";
+import { projectCategories } from "@/lib/categories";
 import { AnimatedProgressBar, AnimatedNumber } from "@/components/ui/animated-progress";
 import { SkillIcon } from "@/components/site/skills";
 
@@ -201,7 +202,7 @@ function QuickSummaryTerminal({ project }: { project: Project }) {
     return JSON.stringify(
       {
         slug: project.slug,
-        category: project.category,
+        categories: projectCategories(project),
         status: project.isPublished ? "production" : "staging",
         visibility: "public",
         featuresCount: project.features.length,
@@ -220,7 +221,7 @@ function QuickSummaryTerminal({ project }: { project: Project }) {
 
   const stackContent = useMemo(() => {
     return `$ npx verify-dependencies --target ./projects/${project.slug}
-✓ Primary Ecosystem: ${project.category}
+✓ Categories: ${projectCategories(project).join(" · ")}
 ✓ Modules Loaded: ${project.techStack.join(" · ")}
 ✓ Test Suite: PASS (98.4% coverage)
 ✓ Architecture: Decoupled / Monorepo ready
@@ -358,7 +359,7 @@ export const manifest = defineProject({
         <div className="flex items-center gap-2 sm:gap-3 font-mono text-xs text-slate-500 truncate max-w-full">
           <span>case_file: <strong className="text-white">{project.slug}</strong></span>
           <span className="text-slate-700">|</span>
-          <span className="text-acc truncate">{project.category}</span>
+          <span className="text-acc truncate">{projectCategories(project).join(" · ")}</span>
         </div>
       </div>
 
@@ -488,7 +489,7 @@ export const manifest = defineProject({
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="font-mono text-[11px] text-acc tracking-widest uppercase flex items-center gap-1.5 truncate">
                   <span className="w-1.5 h-1.5 rounded-full bg-acc animate-ping shrink-0" />
-                  {project.category} · {year}
+                  {projectCategories(project).join(" · ")} · {year}
                 </span>
                 <span
                   className={`font-mono text-[10px] px-2.5 py-1 rounded-full border flex items-center gap-1.5 shrink-0 ${statusInfo.cls}`}
@@ -731,7 +732,7 @@ export const manifest = defineProject({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#050a24] via-transparent to-transparent" />
                     <span className="absolute top-2.5 left-2.5 font-mono text-[9px] px-2 py-0.5 rounded-full bg-black/60 border border-white/20 text-slate-300">
-                      {item.category}
+                      {projectCategories(item).join(" · ")}
                     </span>
                   </div>
                 )}

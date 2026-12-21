@@ -20,12 +20,9 @@ import { trackProjectClick } from "@/components/site/analytics";
 import { Reveal } from "@/components/ui/reveal";
 import type { Project, SectionMeta } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { MAIN_CATEGORIES, projectCategories } from "@/lib/categories";
 
 const TECH_LIMIT = 8;
-
-function unique(values: string[]): string[] {
-  return [...new Set(values.filter(Boolean))];
-}
 
 function hostOf(project: Project): string {
   if (!project.liveUrl) return `${project.slug}.vercel.app`;
@@ -54,10 +51,12 @@ export function Showcase({
   const [tech, setTech] = useState("All");
   const [activeSlug, setActiveSlug] = useState("");
 
-  const categories = useMemo(
-    () => ["All", ...unique(projects.map((p) => p.category))],
-    [projects],
-  );
+  // Main categories only, in main-list order; "Client Project" appears
+  // only when a project actually uses it.
+  const categories = useMemo(() => {
+    const used = new Set(projects.flatMap((p) => projectCategories(p)));
+    return ["All", ...MAIN_CATEGORIES.filter((c) => used.has(c))];
+  }, [projects]);
 
   const technologies = useMemo(() => {
     const counts = new Map<string, number>();
@@ -79,7 +78,7 @@ export function Showcase({
     () =>
       projects.filter(
         (p) =>
-          (category === "All" || p.category === category) &&
+          (category === "All" || projectCategories(p).includes(category)) &&
           (tech === "All" || p.techStack.includes(tech)),
       ),
     [projects, category, tech],
@@ -191,7 +190,7 @@ export function Showcase({
                             {project.title}
                           </span>
                           <span className="mt-0.5 truncate text-[9.5px] text-slate-500 block leading-none">
-                            {project.category}
+                            {projectCategories(project).join(" · ")}
                           </span>
                         </span>
                         <ChevronRight
@@ -311,9 +310,14 @@ function Preview({ project }: { project: Project }) {
             <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate max-w-full">
               {project.title}
             </h3>
-            <span className="font-mono rounded-md border border-acc/25 bg-acc/10 px-2 py-0.5 text-[9.5px] sm:text-[10px] uppercase tracking-wider text-acc shrink-0">
-              {project.category}
-            </span>
+            {projectCategories(project).map((cat) => (
+              <span
+                key={cat}
+                className="font-mono rounded-md border border-acc/25 bg-acc/10 px-2 py-0.5 text-[9.5px] sm:text-[10px] uppercase tracking-wider text-acc shrink-0"
+              >
+                {cat}
+              </span>
+            ))}
             {project.isFeatured && (
               <span className="font-mono inline-flex items-center gap-1 rounded-md bg-amber-400/10 border border-amber-400/30 px-2 py-0.5 text-[9.5px] sm:text-[10px] uppercase tracking-wider text-amber-300 shrink-0">
                 <Star size={10} className="fill-amber-400 text-amber-400" />

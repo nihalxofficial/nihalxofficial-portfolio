@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { Input, ListBoxItem, Select, Switch, TextArea, TextField } from "@heroui/react";
 import { Label } from "@heroui/react";
 import { humanize, type FieldDef } from "@/lib/admin";
+import { CategoryPicker } from "@/components/admin/category-picker";
 
 /**
  * Recursive editor for registry driven content.
@@ -405,12 +406,24 @@ function ObjectListControl({ field, value, path, errors, disabled, onChange }: F
   );
 }
 
+function CategoriesControl({ field, value, path, errors, disabled, onChange }: FieldControlProps) {
+  return (
+    <div className="space-y-1.5">
+      <span className={LABEL}>{humanize(field.name)}</span>
+      <CategoryPicker value={asList(value)} onChange={onChange} disabled={disabled} />
+      <FieldError message={errors[path]} />
+    </div>
+  );
+}
+
 export function FieldControl(props: FieldControlProps) {
   switch (props.field.kind) {
     case "boolean":
       return <BooleanControl {...props} />;
     case "enum":
       return <EnumControl {...props} />;
+    case "categories":
+      return <CategoriesControl {...props} />;
     case "assetList":
     case "list":
       return <ListControl {...props} />;

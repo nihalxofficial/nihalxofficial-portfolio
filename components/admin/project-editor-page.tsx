@@ -8,19 +8,9 @@ import { AiGenerate, CmsSwitch } from "@/components/admin/ui";
 import { Icon } from "@/components/ui/icon";
 import { createContent } from "@/lib/admin";
 import { uploadImageFile } from "@/components/admin/settings/settings-utils";
+import { CategoryPicker } from "@/components/admin/category-picker";
+import { MAIN_CATEGORIES } from "@/lib/categories";
 
-const CATEGORIES = [
-  "Full-Stack System",
-  "Web Application",
-  "Mobile App",
-  "E-Commerce",
-  "Dashboard",
-  "Portfolio",
-  "API / Backend",
-  "Cloud & DevOps",
-  "AI / ML Tool",
-  "Other",
-];
 
 const inputCls =
   "dashboard-input w-full rounded-lg border border-line bg-surface-2/60 px-3.5 py-2.5 text-[13px] text-ink placeholder:text-slate-500 outline-none transition-all focus:border-accent/60 focus:ring-1 focus:ring-accent/20";
@@ -53,7 +43,7 @@ export function ProjectAddPage() {
   // Form State
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
-  const [category, setCategory] = useState("Web Application");
+  const [categories, setCategories] = useState<string[]>(["Platform"]);
   const [shortDescription, setShortDescription] = useState("");
   const [description, setDescription] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
@@ -164,7 +154,10 @@ export function ProjectAddPage() {
     const text = (key: string): string => (typeof fields[key] === "string" ? fields[key] : "");
     if (typeof fields.title === "string") handleTitleChange(fields.title);
     if (typeof fields.slug === "string") setSlug(fields.slug);
-    if (typeof fields.category === "string" && CATEGORIES.includes(fields.category)) setCategory(fields.category);
+    if (Array.isArray(fields.categories)) {
+      const picked = fields.categories.map(String).filter((c) => (MAIN_CATEGORIES as readonly string[]).includes(c)).slice(0, 3);
+      if (picked.length > 0) setCategories(picked);
+    }
     setShortDescription(text("shortDescription"));
     setDescription(text("description"));
     setLiveUrl(text("liveUrl"));
@@ -199,7 +192,8 @@ export function ProjectAddPage() {
     const projectPayload = {
       title: title.trim(),
       slug: slug.trim() || generateSlug(title),
-      category,
+      category: categories[0] ?? "Platform",
+      categories,
       shortDescription: shortDescription.trim(),
       description: description.trim(),
       thumbnailUrl: thumbnailUrl.trim(),
@@ -328,18 +322,8 @@ export function ProjectAddPage() {
               </div>
 
               <div>
-                <label className={labelCls}>Category</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className={`${inputCls} cursor-pointer appearance-none bg-surface-2/80`}
-                >
-                  {CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat} className="bg-surface text-ink">
-                      {cat}
-                    </option>
-                  ))}
-                </select>
+                <label className={labelCls}>Categories</label>
+                <CategoryPicker value={categories} onChange={setCategories} />
               </div>
 
               <div>
