@@ -144,6 +144,9 @@ export function Showcase({
         </div>
       </Reveal>
 
+      {/* No fixed grid height below: left list is exactly 7 items tall and the
+          right card sizes to its content, so the section grows instead of
+          content overflowing into the next section. */}
       {matches.length === 0 ? (
         <div className="hud mt-4 flex flex-col items-center gap-3 px-6 py-12 text-center">
           <span className="grid h-12 w-12 place-items-center rounded-xl border border-acc/20 bg-acc/10 text-acc">
@@ -155,9 +158,9 @@ export function Showcase({
           </p>
         </div>
       ) : (
-        <div className="mt-2 grid gap-5 lg:h-[496px] lg:grid-cols-[1.05fr_1fr] items-start lg:items-stretch min-w-0 max-w-full">
+        <div className="mt-2 grid gap-5 lg:grid-cols-[1.05fr_1fr] items-start lg:items-stretch min-w-0 max-w-full">
           {/* Left Shelf: exactly 7 items visible (7x60px + 6x4px gaps = 444px list), rest scroll */}
-          <Reveal className="w-full min-w-0 lg:h-full">
+          <Reveal className="w-full min-w-0 min-h-0 lg:h-full">
             <div className="hud !rounded-2xl overflow-hidden !p-2 lg:h-full flex flex-col border border-white/10 min-w-0 max-w-full">
               <div className="h-[30px] px-3 mb-1 font-mono text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/5 flex items-center justify-between shrink-0">
                 <span>// repository catalog</span>
@@ -165,7 +168,7 @@ export function Showcase({
               </div>
               <ul
                 aria-label="Project list"
-                className="flex gap-1 overflow-x-auto pb-2 no-scrollbar lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pb-0 lg:pr-1 flex-1 min-w-0"
+                className="flex gap-1 overflow-x-auto pb-2 no-scrollbar lg:h-[444px] lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pb-0 lg:pr-1 min-w-0"
               >
                 {matches.map((project, position) => {
                   const isActive = project.slug === active?.slug;
@@ -219,7 +222,7 @@ export function Showcase({
           </Reveal>
 
           {/* Right Preview Card: Matches left column height on desktop, fully responsive on mobile */}
-          <Reveal delay={90} className="w-full min-w-0 lg:h-full">
+          <Reveal delay={90} className="w-full min-w-0 min-h-0 lg:h-full">
             <div className="w-full lg:h-full min-w-0 max-w-full">
               {active ? (
                 <motion.div
@@ -302,7 +305,7 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
         </div>
 
         {/* Thumbnail Frame */}
-        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block aspect-[16/10] bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left lg:aspect-auto lg:flex-1 lg:min-h-[180px]">
+        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block aspect-[16/10] bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left lg:aspect-auto lg:flex-1 lg:min-h-[160px]">
           <Image
             key={project.slug}
             src={project.thumbnailUrl || "/preview.png"}
@@ -345,14 +348,14 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
           </p>
 
           {/* Tech Stack Chips with Brand Logos */}
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-1.5 lg:flex-nowrap lg:overflow-hidden">
             {project.techStack.slice(0, 4).map((item) => (
               <span
                 key={item}
-                className="font-mono text-[10px] sm:text-[10.5px] px-2 py-0.5 rounded bg-acc/10 text-acc border border-acc/20 inline-flex items-center gap-1"
+                className="font-mono text-[10px] sm:text-[10.5px] px-2 py-0.5 rounded bg-acc/10 text-acc border border-acc/20 inline-flex items-center gap-1 min-w-0 max-w-full"
               >
                 <SkillIcon name={item} className="w-3 h-3 text-current shrink-0" size={11} />
-                {item}
+                <span className="truncate">{item}</span>
               </span>
             ))}
             {project.techStack.length > 4 && (
