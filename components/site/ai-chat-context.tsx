@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
 
 interface AiChatContextValue {
   isOpen: boolean;
@@ -40,8 +40,12 @@ export function AiChatProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  useEffect(() => {
+    try { if (localStorage.getItem("ai_teaser_dismissed") === "1") setShowTeaser(false); } catch {}
+  }, []);
   const dismissTeaser = useCallback(() => {
     setShowTeaser(false);
+    try { localStorage.setItem("ai_teaser_dismissed", "1"); } catch {}
   }, []);
 
   return (

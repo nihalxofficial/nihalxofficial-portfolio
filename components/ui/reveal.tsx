@@ -25,8 +25,17 @@ export function Reveal({
     const element = ref.current;
     if (!element) return;
 
-    // Use #stage as root; fall back to null (viewport) on sub-pages or when not mounted yet
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setVisible(true);
+      return;
+    }
     const stage = document.getElementById("stage");
+    // Already on screen (anchor jump / short viewport): show immediately,
+    // never depend on the observer firing for tall wrappers.
+    const r = element.getBoundingClientRect();
+    const root = stage?.getBoundingClientRect();
+    const top = root?.top ?? 0, bottom = root?.bottom ?? window.innerHeight;
+    if (r.bottom > top && r.top < bottom) { setVisible(true); return; }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -37,7 +46,7 @@ export function Reveal({
           }
         }
       },
-      { root: stage ?? null, rootMargin: "0px 0px -10% 0px", threshold: 0.06 },
+      { root: stage ?? null, rootMargin: "0px 0px 25% 0px", threshold: 0 },
     );
 
     observer.observe(element);

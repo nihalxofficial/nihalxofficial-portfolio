@@ -47,7 +47,7 @@ export function ScrollToTop() {
       title="Back to top"
       aria-label="Back to top"
       style={{ position: "fixed" }}
-      className="fixed z-[68] right-4 md:right-6 bottom-[136px] md:bottom-24 grid h-12 w-12 place-items-center rounded-2xl hud !border-acc/40 bg-[#070c30] text-slate-200 shadow-[0_0_24px_rgba(0,0,0,0.8)] backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:border-acc hover:text-acc hover:glow active:scale-95 group cursor-pointer animate-in fade-in zoom-in-95"
+      className="fixed z-[68] right-4 md:right-6 bottom-[calc(8rem+env(safe-area-inset-bottom))] md:bottom-24 grid h-11 w-11 sm:h-12 sm:w-12 [@media(max-height:540px)]:hidden place-items-center rounded-2xl hud !border-acc/40 bg-[#070c30] text-slate-200 shadow-[0_0_24px_rgba(0,0,0,0.8)] backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:border-acc hover:text-acc hover:glow active:scale-95 group cursor-pointer animate-in fade-in zoom-in-95"
     >
       <ArrowUp size={20} className="transition-transform group-hover:-translate-y-0.5 text-acc" />
       <span className="sr-only">Back to top</span>

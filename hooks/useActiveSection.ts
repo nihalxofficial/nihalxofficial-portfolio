@@ -37,36 +37,28 @@ export function useActiveSection(hrefs: string[]): string {
 
     if (targets.length === 0) return;
 
-    const timer = setTimeout(() => {
-      const stage = document.getElementById("stage");
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          // Pick the entry with the highest intersection ratio that is intersecting
-          let bestId = "";
-          let bestRatio = 0;
-          for (const entry of entries) {
-            if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
-              bestRatio = entry.intersectionRatio;
-              bestId = entry.target.id;
-            }
-          }
-          const href = hrefByElementId.get(bestId);
-          if (href) setActive(href);
-        },
-        {
-          root: stage ?? null,
-          rootMargin: "-5% 0px -40% 0px",
-          threshold: [0, 0.1, 0.25, 0.5, 0.75, 1.0],
-        },
-      );
-
-      targets.forEach((el) => observer.observe(el));
-      cleanupRef.current = () => observer.disconnect();
-    }, 150);
+    const stage = document.getElementById("stage");
+    const compute = () => {
+      const rootTop = stage?.getBoundingClientRect().top ?? 0;
+      const rootH = stage?.clientHeight ?? window.innerHeight;
+      const line = rootTop + Math.min(160, rootH * 0.4);
+      let current = targets[0];
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top <= line) current = el;
+      }
+      const href = current ? hrefByElementId.get(current.id) : undefined;
+      if (href) setActive(href);
+    };
+    compute();
+    const raf = () => requestAnimationFrame(compute);
+    stage?.addEventListener("scroll", raf, { passive: true });
+    window.addEventListener("resize", raf);
+    cleanupRef.current = () => {
+      stage?.removeEventListener("scroll", raf);
+      window.removeEventListener("resize", raf);
+    };
 
     return () => {
-      clearTimeout(timer);
       cleanupRef.current?.();
       cleanupRef.current = null;
     };

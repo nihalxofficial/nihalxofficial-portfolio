@@ -187,7 +187,7 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
         {/* Scrollable stage */}
         <main
           id="stage"
-          className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 sm:px-8 py-6 pb-24 md:pb-8 overscroll-contain"
+          className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 sm:px-8 py-6 pb-36 md:pb-24 overscroll-contain"
         >
           <div id="stage-content" className="view-in max-w-[1500px] mx-auto">{children}</div>
         </main>
