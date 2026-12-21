@@ -18,15 +18,19 @@ export function AuthShell({
   subtitle,
   children,
   footer,
+  wide = false,
 }: {
   eyebrow: string;
   title: string;
   subtitle: string;
   children: ReactNode;
   footer: ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-start sm:justify-center overflow-x-hidden overflow-y-auto bg-[#03050f] px-4 py-8 sm:py-12">
+    // Own scroll container: the site shell locks body overflow, so without a
+    // fixed-height overflow-y-auto here a tall card is clipped and unscrollable.
+    <div className="relative flex h-dvh w-full flex-col items-center overflow-x-hidden overflow-y-auto bg-[#03050f] px-4 py-6 sm:py-10">
       {/* Live Animated DNA / Selected Background Mode */}
       <DynamicSiteBackground />
 
@@ -42,7 +46,7 @@ export function AuthShell({
         className="pointer-events-none fixed inset-0 z-[2] grid-bg opacity-25"
       />
 
-      <div className="relative z-10 my-auto w-full max-w-sm">
+      <div className={`relative z-10 my-auto w-full ${wide ? "max-w-lg" : "max-w-sm"}`}>
         {/* Main Glass Panel */}
         <div className="hud !border-white/15 bg-[#03050f]/85 p-6 sm:p-7 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
           {/* Header with NB Logo */}

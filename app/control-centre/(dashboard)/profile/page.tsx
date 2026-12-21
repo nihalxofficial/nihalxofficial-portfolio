@@ -18,9 +18,9 @@ function providerLabel(id: string): string {
  *
  * The `System` sidebar group links here, and the API — not this page — owns who
  * is an admin. This screen only surfaces the already-verified identity from
- * `useAuth()` (the Firebase user plus the `/auth/session` allowlist result) and
+ * `useAuth()` (the Firebase user plus the `/auth/session` session result) and
  * a sign-out control. There is nothing to edit: authorization lives in the
- * server's ADMIN_EMAILS allowlist.
+ * stored role in MongoDB.
  */
 export default function AdminProfilePage() {
   const { user, session, signOut } = useAuth();
@@ -39,7 +39,7 @@ export default function AdminProfilePage() {
       <SectionHeader
         eyebrow="System"
         title="Profile & Security"
-        description="Your signed-in identity and session. Admin access is granted by the server allowlist, never here."
+        description="Your signed-in identity and session. Admin access is granted by the stored role in MongoDB, never here."
         icon="UserCog"
         actions={
           <button
@@ -98,8 +98,11 @@ export default function AdminProfilePage() {
             />
           </dl>
           <p className="mt-3 rounded-lg border border-line bg-surface-2/40 px-3 py-2 text-[11.5px] text-faint">
-            To grant or revoke admin access, update{" "}
-            <span className="mono text-accent">ADMIN_EMAILS</span> in the environment variables.
+            To grant or revoke admin access, set the account{" "}
+            <span className="mono text-accent">role</span> field to{" "}
+            <span className="mono text-accent">admin</span> (or{" "}
+            <span className="mono text-accent">user</span>) on its document in the
+            MongoDB <span className="mono text-accent">user</span> collection.
           </p>
         </section>
       </div>

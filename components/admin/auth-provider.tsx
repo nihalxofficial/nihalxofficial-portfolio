@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -78,12 +77,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       adminCount: 1,
     };
   }, [user]);
-
-  useEffect(() => {
-    if (!isPending && user && !isAdminRole(user)) {
-      setError("This account does not have admin clearance. Contact the administrator.");
-    }
-  }, [isPending, user]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     setSigningIn(true);

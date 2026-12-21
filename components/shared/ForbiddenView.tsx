@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShieldAlert, Lock, ArrowLeft, Home, LogIn, AlertTriangle, Sparkles } from "lucide-react";
 import { ADMIN_BASE } from "@/lib/admin-routes";
+import { authClient } from "@/lib/auth-client";
 
 export default function ForbiddenView() {
   const router = useRouter();
@@ -89,13 +90,19 @@ export default function ForbiddenView() {
             <span>Back to Site</span>
           </Link>
 
-          <Link
-            href={`${ADMIN_BASE}/login`}
+          <button
+            type="button"
+            onClick={async () => {
+              // Sign out first: a signed-in non-admin sent to login would be
+              // bounced straight back to this 403 page.
+              await authClient.signOut();
+              router.push(`${ADMIN_BASE}/login`);
+            }}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-surface-2 text-ink font-semibold text-xs sm:text-sm border border-line shadow-xs hover:border-accent hover:text-accent transition-all cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
             <span>Switch Account</span>
-          </Link>
+          </button>
 
           <button
             type="button"

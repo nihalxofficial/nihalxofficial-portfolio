@@ -18,7 +18,7 @@ import { ADMIN_BASE, adminHref } from "@/lib/admin-routes";
 
 export default function AdminRegisterPage() {
   const router = useRouter();
-  const { session, loading, signingIn, error, configError, register, signInWith, clearError } =
+  const { user, session, loading, signingIn, error, configError, register, signInWith, clearError } =
     useAuth();
 
   const [name, setName] = useState("");
@@ -32,9 +32,12 @@ export default function AdminRegisterPage() {
     clearError();
   }, [clearError]);
 
+  // Anyone may create an account (default role "user"); only an account whose
+  // role was set to "admin" in the database enters the dashboard, others get 403.
   useEffect(() => {
-    if (session) router.replace(ADMIN_BASE);
-  }, [session, router]);
+    if (loading || !user) return;
+    router.replace(session ? ADMIN_BASE : "/forbidden");
+  }, [user, session, loading, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,9 +60,10 @@ export default function AdminRegisterPage() {
 
   return (
     <AuthShell
-      eyebrow="admin access"
+      wide
+      eyebrow="create account"
       title="Create account"
-      subtitle="Create your account to manage your portfolio, content, and system settings."
+      subtitle="Anyone can create an account. Dashboard access is for admin accounts only."
       footer={
         <>
           <span>Already registered?</span>
@@ -82,7 +86,8 @@ export default function AdminRegisterPage() {
 
           <AuthDivider label="or use email" />
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
             <TextField
               value={name}
               onChange={setName}
@@ -106,7 +111,9 @@ export default function AdminRegisterPage() {
               </Label>
               <Input placeholder="you@example.com" autoComplete="username" />
             </TextField>
+            </div>
 
+            <div className="grid gap-3 sm:grid-cols-2">
             <TextField
               type="password"
               value={password}
@@ -117,7 +124,7 @@ export default function AdminRegisterPage() {
               <Label>
                 <FieldLabel>Password</FieldLabel>
               </Label>
-              <Input placeholder="at least 6 characters" autoComplete="new-password" />
+              <Input placeholder="min. 6 characters" autoComplete="new-password" />
             </TextField>
 
             <TextField
@@ -130,8 +137,9 @@ export default function AdminRegisterPage() {
               <Label>
                 <FieldLabel>Confirm password</FieldLabel>
               </Label>
-              <Input placeholder="repeat the password" autoComplete="new-password" />
+              <Input placeholder="repeat password" autoComplete="new-password" />
             </TextField>
+            </div>
 
             <Button
               type="submit"
@@ -160,9 +168,6 @@ export default function AdminRegisterPage() {
               </p>
             )}
 
-            <p className="mono rounded-lg border border-line bg-surface-2/60 px-3 py-2 text-[10.5px] leading-relaxed text-faint">
-              Admin roles can be configured via <span className="text-accent">ADMIN_EMAILS</span> in your environment.
-            </p>
           </form>
         </>
       )}

@@ -18,7 +18,7 @@ import { ADMIN_BASE, adminHref } from "@/lib/admin-routes";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { session, loading, signingIn, error, configError, signIn, signInWith, clearError } =
+  const { user, session, loading, signingIn, error, configError, signIn, signInWith, clearError } =
     useAuth();
 
   const [email, setEmail] = useState("");
@@ -28,9 +28,12 @@ export default function AdminLoginPage() {
     clearError();
   }, [clearError]);
 
+  // Anyone may sign in; only an admin account enters the dashboard.
+  // A signed-in non-admin goes to the 403 unauthorized page.
   useEffect(() => {
-    if (session) router.replace(ADMIN_BASE);
-  }, [session, router]);
+    if (loading || !user) return;
+    router.replace(session ? ADMIN_BASE : "/forbidden");
+  }, [user, session, loading, router]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,9 +42,9 @@ export default function AdminLoginPage() {
 
   return (
     <AuthShell
-      eyebrow="private · allowlisted accounts only"
+      eyebrow="sign in"
       title="Sign in"
-      subtitle="The dashboard is not linked from the site. Sign in with your allowlisted account to continue."
+      subtitle="Sign in with your account. The dashboard opens only for admin accounts."
       footer={
         <>
           <span>New here?</span>
