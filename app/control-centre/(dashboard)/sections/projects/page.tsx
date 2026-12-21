@@ -28,6 +28,7 @@ interface Project {
   sourceUrl: string;
   documentationUrl?: string;
   videoUrl?: string;
+  downloadUrl?: string;
   isFeatured: boolean;
   isPublished: boolean;
   order: number;
@@ -185,6 +186,7 @@ export default function ProjectsManagerPage() {
       sourceUrl: "",
       documentationUrl: "",
       videoUrl: "",
+      downloadUrl: "",
       seo: {},
     });
   }
@@ -452,6 +454,17 @@ export default function ProjectsManagerPage() {
                   onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
                 />
                 <p className="text-[11px] text-faint">Shown as a Video button on the project page</p>
+              </div>
+
+              <div className="space-y-1">
+                <label className={labelCls}>Download App URL</label>
+                <Input
+                  className={inputCls}
+                  placeholder="https://github.com/.../releases/.../app.apk or /downloads/app.apk"
+                  value={formData.downloadUrl || ""}
+                  onChange={(e) => setFormData({ ...formData, downloadUrl: e.target.value })}
+                />
+                <p className="text-[11px] text-faint">Optional. Download App button shows on card + details only when filled</p>
               </div>
 
               <div className="h-px bg-line/50" />

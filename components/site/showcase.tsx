@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
+  Download,
   ExternalLink,
   Github,
   Search,
@@ -365,6 +366,19 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                 <span>Live Site</span>
                 <ArrowUpRight size={13} className="shrink-0" />
+              </a>
+            )}
+            {project.downloadUrl?.trim() && (
+              <a
+                href={project.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                onClick={() => trackProjectClick(project.slug)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 font-mono text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+              >
+                <Download size={13} className="shrink-0" />
+                <span>Download App</span>
               </a>
             )}
             {project.sourceUrl && (

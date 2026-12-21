@@ -107,6 +107,8 @@ export interface Project extends DocMeta {
   sourceUrl: string;
   documentationUrl?: string;
   videoUrl?: string;
+  /** Optional app download link; button shows only when set. */
+  downloadUrl?: string;
   isFeatured: boolean;
   isPublished: boolean;
   order: number;

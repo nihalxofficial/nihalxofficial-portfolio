@@ -53,6 +53,7 @@ export function ProjectAddPage() {
   const [sourceUrl, setSourceUrl] = useState("");
   const [documentationUrl, setDocumentationUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
+  const [downloadUrl, setDownloadUrl] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [isPublished, setIsPublished] = useState(true);
   const [techStack, setTechStack] = useState<string[]>([]);
@@ -164,6 +165,7 @@ export function ProjectAddPage() {
     setSourceUrl(text("sourceUrl"));
     setDocumentationUrl(text("documentationUrl"));
     setVideoUrl(text("videoUrl"));
+    setDownloadUrl(text("downloadUrl"));
     setChallenges(text("challenges"));
     setImprovements(text("improvements"));
     if (Array.isArray(fields.techStack)) setTechStack(fields.techStack.map(String));
@@ -181,8 +183,8 @@ export function ProjectAddPage() {
       setError("Short description is required");
       return;
     }
-    if (!isValidAsset(thumbnailUrl) || screenshots.some((s) => !isValidAsset(s))) {
-      setError("Thumbnail/screenshots must be local asset paths (/project-images/...) or http(s) URLs");
+    if (!isValidAsset(thumbnailUrl) || screenshots.some((s) => !isValidAsset(s)) || (downloadUrl.trim() && !isValidAsset(downloadUrl))) {
+      setError("Thumbnail/screenshots/download must be local asset paths (/...) or http(s) URLs");
       return;
     }
 
@@ -202,6 +204,7 @@ export function ProjectAddPage() {
       sourceUrl: sourceUrl.trim(),
       documentationUrl: documentationUrl.trim(),
       videoUrl: videoUrl.trim(),
+      downloadUrl: downloadUrl.trim(),
       techStack,
       features,
       challenges: challenges.trim(),
@@ -678,6 +681,20 @@ export function ProjectAddPage() {
                     className={inputCls}
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>Download App URL</label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={downloadUrl}
+                    onChange={(e) => setDownloadUrl(e.target.value)}
+                    placeholder="https://github.com/.../releases/.../app.apk or /downloads/app.apk"
+                    className={inputCls}
+                  />
+                </div>
+                <p className="mt-1 font-mono text-[10.5px] text-slate-500">Optional. Button shows on card + details only when filled.</p>
               </div>
             </div>
           </DashboardCard>

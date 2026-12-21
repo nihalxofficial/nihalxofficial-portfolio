@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Download,
   ExternalLink,
   FileCode2,
   FolderCode,
@@ -594,6 +595,17 @@ export const manifest = defineProject({
                       className="btn-primary flex-1 justify-center rounded-lg px-4 py-2.5 text-sm flex items-center gap-2"
                     >
                       Live site <ExternalLink size={14} />
+                    </a>
+                  )}
+                  {project.downloadUrl?.trim() && (
+                    <a
+                      href={project.downloadUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className="btn-primary flex-1 justify-center rounded-lg px-4 py-2.5 text-sm flex items-center gap-2"
+                    >
+                      <Download size={14} /> Download App
                     </a>
                   )}
                   {project.sourceUrl && (
