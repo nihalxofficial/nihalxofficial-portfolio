@@ -26,6 +26,9 @@ import { ImageLightbox, type LightboxState } from "@/components/site/image-light
 
 const TECH_LIMIT = 8;
 
+/** Stack items that don't matter as filters (auth/UI plumbing, incl. variants). */
+const EXCLUDED_STACK_FILTER = /better\s*auth|social\s*login|tailwind/i;
+
 function hostOf(project: Project): string {
   if (!project.liveUrl) return `${project.slug}.vercel.app`;
   try {
@@ -72,6 +75,7 @@ export function Showcase({
     const counts = new Map<string, number>();
     for (const p of projects) {
       for (const item of p.techStack) {
+        if (EXCLUDED_STACK_FILTER.test(item)) continue;
         counts.set(item, (counts.get(item) ?? 0) + 1);
       }
     }
