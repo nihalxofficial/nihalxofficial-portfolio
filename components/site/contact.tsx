@@ -169,7 +169,6 @@ export function Contact({
     contact.email     && { icon: "Mail",       label: "Email",        value: contact.email,    href: `mailto:${contact.email}` },
     contact.phone     && { icon: "Phone",      label: "Phone",        value: contact.phone,    href: `tel:${contact.phone}` },
     contact.location  && { icon: "MapPin",     label: "Location",     value: contact.location },
-    contact.availability && { icon: "CircleDot", label: "Availability", value: contact.availability },
   ].filter(Boolean) as Array<{ icon: string; label: string; value: string; href?: string }>;
 
   const session = [
@@ -378,7 +377,7 @@ export function Contact({
           </Reveal>
         </div>
 
-        {/* ── RIGHT COLUMN: Channels + Availability & Socials + Map ────── */}
+        {/* ── RIGHT COLUMN: Channels + Map + Availability & Socials ────── */}
         <div className="space-y-5 min-w-0">
           {/* Direct Communication Channels + Radar */}
           <Reveal delay={60}>
@@ -448,8 +447,48 @@ export function Contact({
             </div>
           </Reveal>
 
+          {/* Map Window */}
+          {mapSrc && (
+            <Reveal delay={100}>
+              <div className="code-window relative flex flex-col overflow-hidden rounded-2xl border border-white/10">
+                <PlusMarks className="z-10" />
+                <WindowBar title="location · live telemetry map">
+                  {externalMap && (
+                    <a
+                      href={externalMap}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono inline-flex items-center gap-1 text-[9.5px] uppercase tracking-widest text-slate-400 hover:text-acc transition-colors"
+                    >
+                      open in maps
+                      <Icon name="ArrowUpRight" className="h-3 w-3" />
+                    </a>
+                  )}
+                </WindowBar>
+                <iframe
+                  src={mapSrc}
+                  title={`Map of ${contact.location || "my location"}`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="block h-64 w-full border-0 sm:h-72"
+                />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/5 px-4 py-2 bg-white/[0.02]">
+                  <span className="font-mono inline-flex items-center gap-1.5 text-[9.5px] uppercase tracking-widest text-slate-400">
+                    <Icon name="MapPin" className="h-3 w-3 text-acc" />
+                    {contact.location || "coordinates"}
+                  </span>
+                  {coords && (
+                    <span className="font-mono ml-auto text-[10px] text-acc">
+                      {formatCoordinates(coords)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </Reveal>
+          )}
           {/* Availability & Social Matrix (Integrated & Balanced) */}
-          <Reveal delay={100}>
+          <Reveal delay={140}>
             <div className="hud !rounded-2xl p-5 border border-white/10 hover:border-acc/40 transition-colors space-y-4">
               <div>
                 <div className="font-mono text-[10.5px] text-acc uppercase tracking-widest mb-2">
@@ -505,45 +544,6 @@ export function Contact({
             </div>
           </Reveal>
 
-          {/* Map Window */}
-          {mapSrc && (
-            <Reveal delay={140}>
-              <div className="code-window relative flex flex-col overflow-hidden rounded-2xl border border-white/10">
-                <PlusMarks className="z-10" />
-                <WindowBar title="location · live telemetry map">
-                  {externalMap && (
-                    <a
-                      href={externalMap}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono inline-flex items-center gap-1 text-[9.5px] uppercase tracking-widest text-slate-400 hover:text-acc transition-colors"
-                    >
-                      open in maps
-                      <Icon name="ArrowUpRight" className="h-3 w-3" />
-                    </a>
-                  )}
-                </WindowBar>
-                <iframe
-                  src={mapSrc}
-                  title={`Map of ${contact.location || "my location"}`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="block h-36 w-full border-0 grayscale-[80%] contrast-[1.1] hue-rotate-180 invert"
-                />
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/5 px-4 py-2 bg-white/[0.02]">
-                  <span className="font-mono inline-flex items-center gap-1.5 text-[9.5px] uppercase tracking-widest text-slate-400">
-                    <Icon name="MapPin" className="h-3 w-3 text-acc" />
-                    {contact.location || "coordinates"}
-                  </span>
-                  {coords && (
-                    <span className="font-mono ml-auto text-[10px] text-acc">
-                      {formatCoordinates(coords)}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </Reveal>
-          )}
         </div>
       </div>
     </section>

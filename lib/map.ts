@@ -11,6 +11,10 @@ import type { SiteSettings } from "./types";
 export type ContactMap = NonNullable<SiteSettings["contact"]>;
 
 const DEFAULT_ZOOM = 13;
+/** Owner's Google Maps share link — "open in maps" always opens this place. */
+export const CONTACT_MAP_LINK = "https://maps.app.goo.gl/VdifEH9Y6xaax68s7";
+/** Embed fallback centre when the dashboard location/coords are empty. */
+const DEFAULT_QUERY = "Mirsarai, Chattogram, Bangladesh";
 /** Only these hosts may be embedded, so a stored URL cannot point anywhere odd. */
 const ALLOWED_HOSTS = [
   "google.com",
@@ -70,26 +74,16 @@ export function mapEmbedUrl(map: ContactMap | undefined): string | null {
   }
 
   const coords = coordinatesOf(map);
-  const query = queryFor(map, coords);
-  if (!query) return null;
+  const query = queryFor(map, coords) || DEFAULT_QUERY;
 
   return `https://maps.google.com/maps?q=${encodeURIComponent(
     query,
   )}&z=${zoomOf(map)}&output=embed`;
 }
 
-/** The link behind "Open in Google Maps". */
-export function mapsLink(map: ContactMap | undefined): string | null {
-  if (!map) return null;
-
-  const coords = coordinatesOf(map);
-  if (coords) {
-    return `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`;
-  }
-
-  const query = (map.location ?? "").trim();
-  if (!query) return null;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+/** The link behind "Open in Google Maps" — the owner's share link. */
+export function mapsLink(_map?: ContactMap): string {
+  return CONTACT_MAP_LINK;
 }
 
 /** "22.383300° N, 91.000000° E" — shown under the map for the technical feel. */
