@@ -26,6 +26,7 @@ import type { Project } from "@/lib/types";
 import { projectCategories } from "@/lib/categories";
 import { AnimatedProgressBar, AnimatedNumber } from "@/components/ui/animated-progress";
 import { SkillIcon } from "@/components/site/skills";
+import { ImageLightbox, type LightboxState } from "@/components/site/image-lightbox";
 
 /* ─── Status Config ───────────────────────────────────────────────────── */
 const STATUS_CONFIG: Record<
@@ -319,6 +320,7 @@ export function ProjectDetailView({
     screenshots[0] || project.thumbnailUrl || ""
   );
   const [copiedCode, setCopiedCode] = useState(false);
+  const [lightbox, setLightbox] = useState<LightboxState>(null);
 
   // Dynamic status & progress
   const statusKey = project.isPublished ? "Live" : "In Progress";
@@ -380,7 +382,7 @@ export const manifest = defineProject({
             </div>
 
             {/* Active Image View */}
-            <div className="relative aspect-[16/10] w-full bg-[#050a24] overflow-hidden group">
+            <button type="button" disabled={!activeImage} onClick={() => setLightbox({ images: screenshots, index: Math.max(0, screenshots.indexOf(activeImage)), title: project.title })} aria-label={`View ${project.title} image`} className="relative block aspect-[16/10] w-full bg-[#050a24] overflow-hidden group cursor-zoom-in text-left">
               {activeImage ? (
                 <Image
                   src={activeImage}
@@ -396,7 +398,7 @@ export const manifest = defineProject({
                 </div>
               )}
               <div className="scanline" />
-            </div>
+            </button>
 
             {/* Thumbnails switcher strip if multiple screenshots */}
             {screenshots.length > 1 && (
@@ -404,7 +406,7 @@ export const manifest = defineProject({
                 {screenshots.map((shot, idx) => (
                   <button
                     key={shot}
-                    onClick={() => setActiveImage(shot)}
+                    onClick={() => { setActiveImage(shot); setLightbox({ images: screenshots, index: idx, title: project.title }); }}
                     className={`relative w-16 sm:w-20 h-11 sm:h-14 rounded overflow-hidden shrink-0 border transition ${
                       activeImage === shot
                         ? "border-acc ring-1 ring-acc scale-105"
@@ -749,6 +751,11 @@ export const manifest = defineProject({
           </div>
         </section>
       )}
+      <ImageLightbox
+        state={lightbox}
+        onClose={() => setLightbox(null)}
+        onIndexChange={(index) => { setLightbox((s) => (s ? { ...s, index } : s)); if (screenshots[index]) setActiveImage(screenshots[index]); }}
+      />
     </article>
   );
 }
