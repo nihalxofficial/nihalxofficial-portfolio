@@ -37,7 +37,7 @@ function hostOf(project: Project): string {
 
 /**
  * Project Showcase — HUD dark terminal style.
- * Left shelf: max 10 projects visible with scroll on desktop, swipeable on mobile.
+ * Left shelf: exactly 7 projects visible with scroll on desktop, swipeable on mobile.
  * Right: compact matching-height preview with robust mobile responsiveness and cohesive buttons.
  */
 export function Showcase({
@@ -155,17 +155,17 @@ export function Showcase({
           </p>
         </div>
       ) : (
-        <div className="mt-2 grid gap-5 lg:h-[760px] lg:grid-cols-[0.55fr_1fr] items-start lg:items-stretch min-w-0 max-w-full">
-          {/* Left Shelf: Max 10 items visible, clean scroll */}
+        <div className="mt-2 grid gap-5 lg:h-[496px] lg:grid-cols-[1.05fr_1fr] items-start lg:items-stretch min-w-0 max-w-full">
+          {/* Left Shelf: exactly 7 items visible (7x60px + 6x4px gaps = 444px list), rest scroll */}
           <Reveal className="w-full min-w-0 lg:h-full">
             <div className="hud !rounded-2xl overflow-hidden !p-2 lg:h-full flex flex-col border border-white/10 min-w-0 max-w-full">
-              <div className="px-3 py-2 mb-1 font-mono text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/5 flex items-center justify-between">
+              <div className="h-[30px] px-3 mb-1 font-mono text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/5 flex items-center justify-between shrink-0">
                 <span>// repository catalog</span>
                 <span className="text-acc">{matches.length} active</span>
               </div>
               <ul
                 aria-label="Project list"
-                className="flex gap-1.5 overflow-x-auto pb-2 no-scrollbar lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pb-0 lg:pr-1 flex-1 min-w-0"
+                className="flex gap-1 overflow-x-auto pb-2 no-scrollbar lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pb-0 lg:pr-1 flex-1 min-w-0"
               >
                 {matches.map((project, position) => {
                   const isActive = project.slug === active?.slug;
@@ -176,7 +176,7 @@ export function Showcase({
                         onClick={() => setActiveSlug(project.slug)}
                         aria-current={isActive ? "true" : undefined}
                         className={cn(
-                          "group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all lg:h-[65px] lg:shrink-0 cursor-pointer",
+                          "group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-all lg:h-[60px] lg:shrink-0 cursor-pointer",
                           isActive
                             ? "bg-acc/15 text-white ring-1 ring-acc glow-sm"
                             : "text-slate-400 hover:bg-white/5 hover:text-white",
@@ -219,7 +219,7 @@ export function Showcase({
           </Reveal>
 
           {/* Right Preview Card: Matches left column height on desktop, fully responsive on mobile */}
-          <Reveal delay={90} className="w-full min-w-0">
+          <Reveal delay={90} className="w-full min-w-0 lg:h-full">
             <div className="w-full lg:h-full min-w-0 max-w-full">
               {active ? (
                 <motion.div
@@ -286,10 +286,10 @@ function FilterRow({
 
 function Preview({ project, onImageClick }: { project: Project; onImageClick: () => void }) {
   return (
-    <div className="hud !rounded-2xl overflow-hidden h-full flex flex-col justify-between border border-white/10 hover:border-acc/40 transition-colors min-w-0 max-w-full">
-      <div className="min-w-0">
+    <div className="hud !rounded-2xl overflow-hidden h-full flex flex-col border border-white/10 hover:border-acc/40 transition-colors min-w-0 max-w-full">
+      <div className="min-w-0 flex flex-col lg:flex-1 lg:min-h-0">
         {/* Browser window chrome */}
-        <div className="flex items-center gap-2 border-b border-white/5 px-3 sm:px-4 py-2 bg-white/[0.02] min-w-0">
+        <div className="flex items-center gap-2 border-b border-white/5 px-3 sm:px-4 py-1.5 bg-white/[0.02] min-w-0 shrink-0">
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
             <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80" />
@@ -302,15 +302,14 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
         </div>
 
         {/* Thumbnail Frame */}
-        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left">
+        <button type="button" onClick={onImageClick} aria-label={`View ${project.title} image`} className="relative block aspect-[16/10] bg-[#060b14] overflow-hidden group w-full cursor-zoom-in text-left lg:aspect-auto lg:flex-1 lg:min-h-[180px]">
           <Image
             key={project.slug}
             src={project.thumbnailUrl || "/preview.png"}
             alt={`${project.title} screenshot`}
-            width={1280}
-            height={800}
-            sizes="(max-width: 1024px) 92vw, 56vw"
-            className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            fill
+            sizes="(max-width: 1024px) 92vw, 46vw"
+            className="object-contain"
           />
           {/* Subtle gradient overlay */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030617]/70 via-transparent to-transparent" />
@@ -318,7 +317,7 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
       </div>
 
       {/* Details Body */}
-      <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between min-w-0">
+      <div className="p-3.5 sm:p-4 shrink-0 min-w-0">
         <div className="min-w-0">
           {/* Title, Category & Featured Badge */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -341,13 +340,13 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
             )}
           </div>
 
-          <p className="mt-2 text-[12.5px] sm:text-[13px] leading-relaxed text-slate-300 line-clamp-2">
+          <p className="mt-1.5 text-[12.5px] sm:text-[13px] leading-relaxed text-slate-300 line-clamp-2 lg:line-clamp-1">
             {project.shortDescription || project.description}
           </p>
 
           {/* Tech Stack Chips with Brand Logos */}
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {project.techStack.map((item) => (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {project.techStack.slice(0, 4).map((item) => (
               <span
                 key={item}
                 className="font-mono text-[10px] sm:text-[10.5px] px-2 py-0.5 rounded bg-acc/10 text-acc border border-acc/20 inline-flex items-center gap-1"
@@ -356,11 +355,16 @@ function Preview({ project, onImageClick }: { project: Project; onImageClick: ()
                 {item}
               </span>
             ))}
+            {project.techStack.length > 4 && (
+              <span className="font-mono text-[10px] sm:text-[10.5px] px-2 py-0.5 rounded bg-white/[0.04] text-slate-400 border border-white/10 inline-flex items-center">
+                +{project.techStack.length - 4} more
+              </span>
+            )}
           </div>
         </div>
 
         {/* Action Buttons: Live Site + Source Code + Case Study (Clean, Responsive) */}
-        <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="mt-3 pt-2.5 border-t border-white/5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 flex-wrap">
             {project.liveUrl && (
               <a
