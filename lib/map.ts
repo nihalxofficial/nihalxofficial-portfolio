@@ -10,11 +10,16 @@ import type { SiteSettings } from "./types";
 
 export type ContactMap = NonNullable<SiteSettings["contact"]>;
 
-const DEFAULT_ZOOM = 13;
+const DEFAULT_ZOOM = 14;
 /** Owner's Google Maps share link — "open in maps" always opens this place. */
 export const CONTACT_MAP_LINK = "https://maps.app.goo.gl/VdifEH9Y6xaax68s7";
-/** Embed fallback centre when the dashboard location/coords are empty. */
-const DEFAULT_QUERY = "Mirsarai, Chattogram, Bangladesh";
+/**
+ * Exact pin from the owner's share link above (redirect resolves to
+ * google.com/maps/search/22.869364,+91.503584). Used as the embed centre
+ * whenever the dashboard has no coordinates of its own, so the map always
+ * shows the real place instead of a town-level guess.
+ */
+export const CONTACT_MAP_COORDS = { lat: 22.869364, lng: 91.503584 };
 /** Only these hosts may be embedded, so a stored URL cannot point anywhere odd. */
 const ALLOWED_HOSTS = [
   "google.com",
@@ -35,13 +40,16 @@ function number(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-/** Latitude/longitude pair when the owner pinned exact coordinates. */
+/**
+ * Latitude/longitude pair: dashboard coordinates when set, otherwise the
+ * exact pin from the owner's share link.
+ */
 export function coordinatesOf(map: ContactMap | undefined): { lat: number; lng: number } | null {
   if (!map) return null;
   const lat = number(map.mapLat);
   const lng = number(map.mapLng);
-  if (lat === null || lng === null) return null;
-  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  if (lat === null || lng === null) return CONTACT_MAP_COORDS;
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return CONTACT_MAP_COORDS;
   return { lat, lng };
 }
 
@@ -74,7 +82,7 @@ export function mapEmbedUrl(map: ContactMap | undefined): string | null {
   }
 
   const coords = coordinatesOf(map);
-  const query = queryFor(map, coords) || DEFAULT_QUERY;
+  const query = queryFor(map, coords) || `${CONTACT_MAP_COORDS.lat},${CONTACT_MAP_COORDS.lng}`;
 
   return `https://maps.google.com/maps?q=${encodeURIComponent(
     query,

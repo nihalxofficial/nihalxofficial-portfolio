@@ -193,9 +193,9 @@ export function Contact({
       </div>
 
       {/* Balanced 2-Column Grid */}
-      <div className="grid gap-6 xl:grid-cols-[1.15fr_1fr] items-start min-w-0 max-w-full">
+      <div className="grid gap-6 xl:grid-cols-[1.15fr_1fr] items-stretch min-w-0 max-w-full">
         {/* ── LEFT COLUMN: Form + Terminal Console ────────────────────── */}
-        <div className="space-y-5 min-w-0">
+        <div className="flex h-full flex-col gap-5 min-w-0">
           {/* Main Message Form */}
           <Reveal>
             <div className="hud !rounded-2xl overflow-hidden border border-white/10 hover:border-acc/40 transition-colors">
@@ -350,8 +350,8 @@ export function Contact({
           </Reveal>
 
           {/* Interactive Bash Terminal (Balanced Left Bottom) */}
-          <Reveal delay={80}>
-            <div className="code-window relative flex flex-col overflow-hidden rounded-2xl border border-white/10">
+          <Reveal delay={80} className="flex flex-1">
+            <div className="code-window relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/10">
               <PlusMarks className="z-10" />
               <WindowBar title="bash — contact session" />
               <div className="flex-1 space-y-1.5 p-4 bg-[#020515]/90">
@@ -378,7 +378,7 @@ export function Contact({
         </div>
 
         {/* ── RIGHT COLUMN: Channels + Map + Availability & Socials ────── */}
-        <div className="space-y-5 min-w-0">
+        <div className="flex h-full flex-col gap-5 min-w-0">
           {/* Direct Communication Channels + Radar */}
           <Reveal delay={60}>
             <div className="hud !rounded-2xl p-5 border border-white/10 hover:border-acc/40 transition-colors">
@@ -449,8 +449,8 @@ export function Contact({
 
           {/* Map Window */}
           {mapSrc && (
-            <Reveal delay={100}>
-              <div className="code-window relative flex flex-col overflow-hidden rounded-2xl border border-white/10">
+            <Reveal delay={100} className="flex flex-1">
+              <div className="code-window group relative flex w-full flex-col overflow-hidden rounded-2xl border border-acc/30 shadow-[0_0_24px_color-mix(in_srgb,var(--acc)_12%,transparent)] transition-colors hover:border-acc/60">
                 <PlusMarks className="z-10" />
                 <WindowBar title="location · live telemetry map">
                   {externalMap && (
@@ -458,28 +458,38 @@ export function Contact({
                       href={externalMap}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono inline-flex items-center gap-1 text-[9.5px] uppercase tracking-widest text-slate-400 hover:text-acc transition-colors"
+                      className="font-mono inline-flex items-center gap-1 rounded-full border border-acc/40 bg-acc/10 px-2.5 py-1 text-[9.5px] uppercase tracking-widest text-acc transition hover:bg-acc/20 hover:glow-sm"
                     >
                       open in maps
                       <Icon name="ArrowUpRight" className="h-3 w-3" />
                     </a>
                   )}
                 </WindowBar>
-                <iframe
-                  src={mapSrc}
-                  title={`Map of ${contact.location || "my location"}`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                  className="block h-64 w-full border-0 sm:h-72"
-                />
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/5 px-4 py-2 bg-white/[0.02]">
+                <div className="relative flex flex-1">
+                  <iframe
+                    src={mapSrc}
+                    title={`Map of ${contact.location || "my location"}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                    className="block h-64 w-full flex-1 border-0 saturate-[1.05] sm:h-72 xl:h-auto xl:min-h-60"
+                  />
+                  {/* Site-colour tint + frame, never blocks the map */}
+                  <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#02061a]/25 via-transparent to-acc2/10" />
+                  <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-grad opacity-70" />
+                  <div aria-hidden className="pointer-events-none absolute inset-0 rounded-none ring-1 ring-inset ring-acc/15" />
+                  <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-acc/40 bg-[#02061a]/85 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-widest text-acc backdrop-blur">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-acc shadow-[0_0_8px_var(--acc)]" />
+                    live pin
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-acc/15 px-4 py-2.5 bg-gradient-to-r from-acc/[0.07] via-white/[0.02] to-acc2/[0.07]">
                   <span className="font-mono inline-flex items-center gap-1.5 text-[9.5px] uppercase tracking-widest text-slate-400">
                     <Icon name="MapPin" className="h-3 w-3 text-acc" />
                     {contact.location || "coordinates"}
                   </span>
                   {coords && (
-                    <span className="font-mono ml-auto text-[10px] text-acc">
+                    <span className="font-mono ml-auto rounded-full border border-acc/30 bg-acc/10 px-2 py-0.5 text-[10px] text-acc">
                       {formatCoordinates(coords)}
                     </span>
                   )}
