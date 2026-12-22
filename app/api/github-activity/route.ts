@@ -8,7 +8,10 @@ import { NextResponse } from "next/server";
  * Cached for 1 hour via fetch revalidate + CDN headers.
  */
 const USER = "nihalxofficial";
-export const revalidate = 3600;
+// Must NOT be statically prerendered: build-time fetch to github.com can be
+// blocked from build machines, which fails the whole deployment. Runtime
+// fetch + CDN cache headers below give the same 1h caching.
+export const dynamic = "force-dynamic";
 
 type Day = { date: string; level: number; count: number };
 type Commit = { repo: string; message: string; sha: string; date: string; url: string };
