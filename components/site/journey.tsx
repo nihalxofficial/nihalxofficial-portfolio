@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Briefcase, ChevronDown, Copy, Flag, GitBranch,
   GitCommitHorizontal, GraduationCap, MapPin,
@@ -9,35 +9,40 @@ import { Icon } from "@/components/ui/icon";
 import type { Education as EducationEntry, Experience } from "@/lib/types";
 import { formatMonth } from "@/lib/utils";
 
-/* ─── Seeded RNG (identical to reference) ─────────────────────────────── */
-function rng(seed: number) {
-  return () => {
-    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-/* ─── Contribution Heatmap ─────────────────────────────────────────────── */
+/* ─── Real GitHub contribution heatmap + recent commits ──────────────────
+   Data: /api/github-activity (GitHub public contributions calendar +
+   public Events API, cached 1h). No seeded/fake numbers. */
+type GhDay = { date: string; level: number; count: number };
+type GhCommit = { repo: string; message: string; sha: string; date: string; url: string };
+type GhActivity = { total: number; days: GhDay[]; commits: GhCommit[]; profile: string };
+
 function Heatmap() {
-  const weeks = 40;
-  const { cells, total } = useMemo(() => {
-    const r = rng(42);
-    let total = 0;
-    const cells = Array.from({ length: weeks }, (_, w) =>
-      Array.from({ length: 7 }, (_, d) => {
-        const base = 0.35 + (w / weeks) * 0.5;
-        const weekend = d === 0 || d === 6 ? 0.55 : 1;
-        const v = r() < base * weekend ? Math.ceil(r() * 4) : 0;
-        total += v * 3;
-        return v;
-      })
-    );
-    return { cells, total };
+  const [data, setData] = useState<GhActivity | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/github-activity")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d) => live && setData(d))
+      .catch(() => live && setFailed(true));
+    return () => { live = false; };
   }, []);
+
+  // Group real days into week columns (Sun..Sat), last 53 weeks like GitHub.
+  const weeks = useMemo(() => {
+    if (!data) return [];
+    const cols: (GhDay | null)[][] = [];
+    let col: (GhDay | null)[] = Array(7).fill(null);
+    for (const day of data.days) {
+      const dow = new Date(day.date + "T00:00:00Z").getUTCDay();
+      if (dow === 0 && col.some(Boolean)) { cols.push(col); col = Array(7).fill(null); }
+      col[dow] = day;
+    }
+    if (col.some(Boolean)) cols.push(col);
+    return cols.slice(-53);
+  }, [data]);
 
   const shade = [
     "bg-white/[0.05]",
@@ -52,11 +57,17 @@ function Heatmap() {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <div className="font-mono text-[11px] text-acc uppercase tracking-widest">
-            {"// contribution activity"}
+            {"// github contribution activity"}
           </div>
           <div className="text-sm text-slate-300 mt-1">
-            <b className="text-white font-display text-lg">{total.toLocaleString()}</b>{" "}
-            contributions in the last year
+            {data ? (
+              <><b className="text-white font-display text-lg">{data.total.toLocaleString()}</b>{" "}
+              contributions in the last year ·{" "}
+              <a href={data.profile} target="_blank" rel="noreferrer" className="text-acc hover:underline">@nihalxofficial</a></>
+            ) : failed ? (
+              <>Live GitHub activity unavailable right now ·{" "}
+              <a href="https://github.com/nihalxofficial" target="_blank" rel="noreferrer" className="text-acc hover:underline">view on GitHub</a></>
+            ) : "Loading real GitHub activity…"}
           </div>
         </div>
         <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
@@ -68,24 +79,24 @@ function Heatmap() {
         </div>
       </div>
       <div className="overflow-x-auto pb-1">
-        <div className="min-w-[640px]">
-          {/* Month labels */}
-          <div className="flex gap-[3px] pl-0 mb-1 font-mono text-[9px] text-slate-600">
-            {Array.from({ length: weeks }, (_, w) => (
-              <span key={w} className="w-[14px] shrink-0">
-                {w % 4 === 0 ? MONTHS[Math.floor((w / weeks) * 12)] : ""}
-              </span>
-            ))}
+        <div className="min-w-[760px]">
+          <div className="flex gap-[3px] mb-1 font-mono text-[9px] text-slate-600">
+            {(weeks.length ? weeks : Array.from({ length: 53 }, () => [])).map((col, w) => {
+              const first = (col as (GhDay | null)[]).find(Boolean);
+              const prev = w > 0 ? (weeks[w - 1] as (GhDay | null)[]).find(Boolean) : null;
+              const label = first && (!prev || first.date.slice(5, 7) !== prev.date.slice(5, 7))
+                ? MONTHS[Number(first.date.slice(5, 7)) - 1] : "";
+              return <span key={w} className="w-[11px] shrink-0 overflow-visible">{label}</span>;
+            })}
           </div>
-          {/* Grid */}
           <div className="flex gap-[3px]">
-            {cells.map((col, w) => (
+            {(weeks.length ? weeks : Array.from({ length: 53 }, () => Array(7).fill(null))).map((col, w) => (
               <div key={w} className="flex flex-col gap-[3px]">
-                {col.map((v, d) => (
+                {(col as (GhDay | null)[]).map((day, d) => (
                   <span
                     key={d}
-                    title={`${v * 3} contributions`}
-                    className={`w-[14px] h-[14px] rounded-[3px] hover:scale-150 transition ${shade[v]}`}
+                    title={day ? `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}` : undefined}
+                    className={`w-[11px] h-[11px] rounded-[3px] hover:scale-150 transition ${shade[day?.level ?? 0]} ${data ? "" : "animate-pulse"}`}
                   />
                 ))}
               </div>
@@ -93,6 +104,20 @@ function Heatmap() {
           </div>
         </div>
       </div>
+      {data && data.commits.length > 0 && (
+        <div className="mt-4 border-t border-white/10 pt-3">
+          <div className="font-mono text-[11px] text-acc uppercase tracking-widest mb-2">{"// recent commits"}</div>
+          <ul className="space-y-1.5">
+            {data.commits.map((c) => (
+              <li key={c.sha + c.repo} className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs">
+                <a href={c.url} target="_blank" rel="noreferrer" className="text-amber-300 hover:underline shrink-0">{c.sha}</a>
+                <span className="text-slate-200 truncate max-w-full">{c.message}</span>
+                <span className="text-slate-500">{c.repo} · {new Date(c.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -397,7 +422,7 @@ export function JourneySection({
           <div className="hud p-5">
             <div className="font-mono text-[11px] text-acc uppercase tracking-widest mb-3">{"// repo stats"}</div>
             {[
-              ["Total commits",    experience.length + education.length],
+              ["Timeline entries", experience.length + education.length],
               ["Branches",         branches],
               ["Years coding",     "2+"],
               ["Merge conflicts",  "resolved ✓"],
