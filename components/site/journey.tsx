@@ -44,13 +44,9 @@ function Heatmap() {
     return cols.slice(-53);
   }, [data]);
 
-  const shade = [
-    "bg-white/[0.05]",
-    "bg-acc/25",
-    "bg-acc/50",
-    "bg-acc/75",
-    "bg-acc shadow-[0_0_6px_var(--acc)]",
-  ];
+  // Inline colours (not Tailwind opacity utilities) so cells always paint
+  // clearly against the dark hud panel, whatever the theme vars do.
+  const shade = ["#1b2740", "#0e4d63", "#07809e", "#00b8d9", "#00e5ff"];
 
   return (
     <div className="hud p-5">
@@ -73,30 +69,34 @@ function Heatmap() {
         <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
           less{" "}
           {shade.map((s, i) => (
-            <span key={i} className={`w-3 h-3 rounded-sm ${s}`} />
+            <span key={i} className="w-3.5 h-3.5 rounded-sm border border-white/10" style={{ background: s }} />
           ))}{" "}
           more
         </div>
       </div>
-      <div className="overflow-x-auto pb-1">
-        <div className="min-w-[760px]">
-          <div className="flex gap-[3px] mb-1 font-mono text-[9px] text-slate-600">
+      <div className="overflow-x-auto pb-2" data-lenis-prevent>
+        <div className="min-w-[880px]">
+          <div className="flex gap-[3px] mb-1.5 pl-9 font-mono text-[10px] text-slate-400">
             {(weeks.length ? weeks : Array.from({ length: 53 }, () => [])).map((col, w) => {
               const first = (col as (GhDay | null)[]).find(Boolean);
               const prev = w > 0 ? (weeks[w - 1] as (GhDay | null)[]).find(Boolean) : null;
               const label = first && (!prev || first.date.slice(5, 7) !== prev.date.slice(5, 7))
                 ? MONTHS[Number(first.date.slice(5, 7)) - 1] : "";
-              return <span key={w} className="w-[11px] shrink-0 overflow-visible">{label}</span>;
+              return <span key={w} className="w-[13px] shrink-0 overflow-visible">{label}</span>;
             })}
           </div>
           <div className="flex gap-[3px]">
+            <div className="flex w-9 shrink-0 flex-col gap-[3px] pr-1.5 text-right font-mono text-[9px] leading-[13px] text-slate-500">
+              {["", "Mon", "", "Wed", "", "Fri", ""].map((d, i) => <span key={i} className="h-[13px]">{d}</span>)}
+            </div>
             {(weeks.length ? weeks : Array.from({ length: 53 }, () => Array(7).fill(null))).map((col, w) => (
               <div key={w} className="flex flex-col gap-[3px]">
                 {(col as (GhDay | null)[]).map((day, d) => (
                   <span
                     key={d}
                     title={day ? `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}` : undefined}
-                    className={`w-[11px] h-[11px] rounded-[3px] hover:scale-150 transition ${shade[day?.level ?? 0]} ${data ? "" : "animate-pulse"}`}
+                    style={{ background: shade[day?.level ?? 0] }}
+                    className={`block w-[13px] h-[13px] rounded-[3px] border border-white/10 hover:scale-150 transition ${data ? "" : "animate-pulse"}`}
                   />
                 ))}
               </div>
