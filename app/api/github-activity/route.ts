@@ -12,6 +12,7 @@ const USER = "nihalxofficial";
 // blocked from build machines, which fails the whole deployment. Runtime
 // fetch + CDN cache headers below give the same 1h caching.
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 type Day = { date: string; level: number; count: number };
 type Commit = { repo: string; message: string; sha: string; date: string; url: string };
@@ -19,7 +20,6 @@ type Commit = { repo: string; message: string; sha: string; date: string; url: s
 async function contributions(): Promise<{ days: Day[]; total: number }> {
   const res = await fetch(`https://github.com/users/${USER}/contributions`, {
     headers: { "User-Agent": "nihalxofficial-portfolio" },
-    next: { revalidate: 3600 },
   });
   if (!res.ok) throw new Error(`contributions ${res.status}`);
   const html = await res.text();
@@ -45,8 +45,7 @@ async function recentCommits(): Promise<Commit[]> {
     `https://api.github.com/users/${USER}/events/public?per_page=100`,
     {
       headers: { Accept: "application/vnd.github+json", "User-Agent": "nihalxofficial-portfolio" },
-      next: { revalidate: 3600 },
-    },
+      },
   );
   if (!res.ok) return [];
   const events = (await res.json()) as Array<{
