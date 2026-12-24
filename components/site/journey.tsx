@@ -48,6 +48,13 @@ function Heatmap() {
   // clearly against the dark hud panel, whatever the theme vars do.
   const shade = ["#1b2740", "#0e4d63", "#07809e", "#00b8d9", "#00e5ff"];
 
+  // One columns array for month labels + cells. While loading/failed,
+  // weeks is empty, so render 53 blank columns; prev-month lookup must
+  // read this same array (weeks[w - 1] was undefined -> prerender crash).
+  const columns: (GhDay | null)[][] = weeks.length
+    ? weeks
+    : Array.from({ length: 53 }, () => Array(7).fill(null));
+
   return (
     <div className="hud p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -77,9 +84,9 @@ function Heatmap() {
       <div className="overflow-x-auto pb-2" data-lenis-prevent>
         <div className="min-w-[880px]">
           <div className="flex gap-[3px] mb-1.5 pl-9 font-mono text-[10px] text-slate-400">
-            {(weeks.length ? weeks : Array.from({ length: 53 }, () => [])).map((col, w) => {
+            {columns.map((col, w) => {
               const first = (col as (GhDay | null)[]).find(Boolean);
-              const prev = w > 0 ? (weeks[w - 1] as (GhDay | null)[]).find(Boolean) : null;
+              const prev = w > 0 ? columns[w - 1]?.find(Boolean) : null;
               const label = first && (!prev || first.date.slice(5, 7) !== prev.date.slice(5, 7))
                 ? MONTHS[Number(first.date.slice(5, 7)) - 1] : "";
               return <span key={w} className="w-[13px] shrink-0 overflow-visible">{label}</span>;
@@ -89,7 +96,7 @@ function Heatmap() {
             <div className="flex w-9 shrink-0 flex-col gap-[3px] pr-1.5 text-right font-mono text-[9px] leading-[13px] text-slate-500">
               {["", "Mon", "", "Wed", "", "Fri", ""].map((d, i) => <span key={i} className="h-[13px]">{d}</span>)}
             </div>
-            {(weeks.length ? weeks : Array.from({ length: 53 }, () => Array(7).fill(null))).map((col, w) => (
+            {columns.map((col, w) => (
               <div key={w} className="flex flex-col gap-[3px]">
                 {(col as (GhDay | null)[]).map((day, d) => (
                   <span
