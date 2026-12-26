@@ -160,7 +160,7 @@ export default function GlobalSettingsPage() {
               <label className="block text-[12px] font-medium text-muted">Resume URL</label>
               <Input
                 className="w-full rounded-lg border border-line bg-surface-2/40 px-3 py-2 text-[13px] text-ink placeholder:text-faint focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/30"
-                placeholder="https://example.com/resume.pdf"
+                placeholder="/resume.pdf or https://example.com/resume.pdf"
                 value={settings.resumeUrl || ""}
                 onChange={(e) => updateField("resumeUrl", e.target.value)}
               />
