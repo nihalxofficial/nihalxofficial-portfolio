@@ -52,7 +52,11 @@ export async function apiGet<T>(path: string, revalidate = 60): Promise<T> {
   try {
     response = await fetch(`${SERVER_API_URL}${path}`, {
       headers: { Accept: "application/json" },
-      next: { revalidate },
+      // Tag portfolio reads so an admin save can purge them on demand
+      // (POST /api/revalidate); time-based revalidate stays as backstop.
+      next: path.startsWith("/portfolio")
+        ? { revalidate, tags: ["portfolio"] }
+        : { revalidate },
     });
   } catch {
     throw new ApiRequestError("The API is unreachable. Is portfolio-server running?", 503);

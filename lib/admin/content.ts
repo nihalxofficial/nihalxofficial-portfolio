@@ -8,6 +8,15 @@ import type {
 } from "./types";
 
 /** Generic CRUD against the content registry (`/api/v1/admin/content/*`). */
+/** Purge the public site's cache after a save; never block the save on it. */
+async function revalidatePublicSite(): Promise<void> {
+  try {
+    await fetch("/api/revalidate", { method: "POST" });
+  } catch {
+    // Time-based ISR (30s) still refreshes the site as a backstop.
+  }
+}
+
 
 export async function fetchContentTypes(): Promise<ContentType[]> {
   const { data } = await request<ContentType[]>("/admin/content/describe", { method: "GET" });
@@ -53,6 +62,7 @@ export async function createContent(
     method: "POST",
     body: JSON.stringify(payload),
   });
+  await revalidatePublicSite();
   return data;
 }
 
@@ -65,11 +75,13 @@ export async function updateContent(
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+  await revalidatePublicSite();
   return data;
 }
 
 export async function deleteContent(entity: string, id: string): Promise<void> {
   await request<unknown>(`/admin/content/${entity}/${id}`, { method: "DELETE" });
+  await revalidatePublicSite();
 }
 
 /**
