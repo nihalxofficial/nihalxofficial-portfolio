@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Gauge, Puzzle, Rocket, ShieldCheck } from "lucide-react";
+import { BookOpen, Code2, Gauge, Hammer, Puzzle, Rocket, ShieldCheck, TrendingUp } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { Reveal } from "@/components/ui/reveal";
 import { AboutEditor, type CodeFile, type Token } from "@/components/site/about-editor";
@@ -23,6 +23,18 @@ const PRINCIPLES = [
   { icon: ShieldCheck, t: "Secure by Default",  d: "Validated inputs, safe auth, no shortcuts." },
   { icon: Rocket,      t: "Ship & Iterate",     d: "Small releases, fast feedback, constant polish." },
 ] as const;
+
+/** Icons for the Code / Learn / Build / Grow passion chips. */
+const PASSION_ICONS: Record<string, typeof Code2> = {
+  code: Code2,
+  coding: Code2,
+  learn: BookOpen,
+  learning: BookOpen,
+  build: Hammer,
+  building: Hammer,
+  grow: TrendingUp,
+  growth: TrendingUp,
+};
 
 /** Default hobby chips shown when about.codeCard.passion is empty. */
 const DEFAULT_HOBBIES = [
@@ -246,9 +258,15 @@ export function About({
 
           {/* Hobby / passion chips */}
           <div className="mt-6 flex flex-wrap gap-2">
-            {displayHobbies.map((c) => (
-              <span key={c} className="chip !cursor-default">{c}</span>
-            ))}
+            {displayHobbies.map((c) => {
+              const PassionIcon = PASSION_ICONS[c.trim().toLowerCase()];
+              return (
+                <span key={c} className="chip !cursor-default inline-flex items-center gap-1.5">
+                  {PassionIcon ? <PassionIcon size={13} className="text-acc" /> : null}
+                  {c}
+                </span>
+              );
+            })}
           </div>
         </div>
       </Reveal>
