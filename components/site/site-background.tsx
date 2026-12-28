@@ -106,17 +106,19 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
       spritesDirtyRef.current = false;
     };
 
-    // Interactive cursor state (smoothed for silky line connections)
+    // Interactive cursor state with smooth opacity fade-in / fade-out
     let targetX = -9999;
     let targetY = -9999;
     let cursorX = -9999;
     let cursorY = -9999;
     let pointerActive = false;
+    let cursorStrength = 0; // 0 = released/hidden, 1 = actively connected
+    let lastMoveTime = 0;
 
     let dots: DotNode[] = [];
     let LINK_DIST = 135;
     let LINK_DIST_SQ = LINK_DIST * LINK_DIST;
-    let CURSOR_DIST = 195;
+    let CURSOR_DIST = 175;
     let CURSOR_DIST_SQ = CURSOR_DIST * CURSOR_DIST;
 
     // 3 opacity buckets for ambient dot-to-dot lines (only 3 stroke calls!)
@@ -133,7 +135,7 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
 
       LINK_DIST = isMobile ? 115 : 140;
       LINK_DIST_SQ = LINK_DIST * LINK_DIST;
-      CURSOR_DIST = isMobile ? 145 : 210;
+      CURSOR_DIST = isMobile ? 135 : 185;
       CURSOR_DIST_SQ = CURSOR_DIST * CURSOR_DIST;
 
       dots = Array.from({ length: targetCount }, (_, i) => ({
@@ -158,34 +160,49 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
       seedDots();
     };
 
+    const releasePointer = () => {
+      pointerActive = false;
+    };
+
     const onPointerMove = (e: PointerEvent) => {
+      // Ignore touch drags so mobile scrolling never leaves a stuck dot
+      if (e.pointerType === "touch") return;
       targetX = e.clientX;
       targetY = e.clientY;
-      if (!pointerActive) {
+      lastMoveTime = performance.now();
+      if (!pointerActive && cursorStrength < 0.05) {
         cursorX = e.clientX;
         cursorY = e.clientY;
       }
       pointerActive = true;
     };
 
-    const onPointerLeave = () => {
-      pointerActive = false;
-      targetX = -9999;
-      targetY = -9999;
-      if (spotlightRef.current) {
-        spotlightRef.current.style.opacity = "0";
+    const onPointerOut = (e: PointerEvent) => {
+      // relatedTarget === null means the cursor actually left the browser viewport
+      if (!e.relatedTarget) {
+        releasePointer();
       }
     };
 
+    const onMouseLeave = () => releasePointer();
+    const onBlur = () => releasePointer();
+
     const onVisibility = () => {
       paused = document.hidden;
-      if (!paused) prevTime = 0;
+      if (paused) {
+        releasePointer();
+        cursorStrength = 0;
+      } else {
+        prevTime = 0;
+      }
     };
 
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    window.addEventListener("pointerout", onPointerOut, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onMouseLeave, { passive: true });
+    window.addEventListener("blur", onBlur);
     document.addEventListener("visibilitychange", onVisibility);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -194,16 +211,27 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
       refreshSprites();
       ctx.clearRect(0, 0, width, height);
 
-      // Smooth cursor dot tracking
-      if (pointerActive) {
-        const lerpF = 1 - Math.exp(-18 * dt);
+      // Release automatically if cursor leaves viewport OR sits idle for > 2.2s
+      const idleMs = performance.now() - lastMoveTime;
+      const shouldConnect = pointerActive && idleMs < 2200;
+
+      // Smooth fade in when moving, smooth release/fade out when leaving or idling
+      const targetStrength = shouldConnect ? 1 : 0;
+      const strengthRate = targetStrength > cursorStrength ? 14 : 6.5;
+      cursorStrength += (targetStrength - cursorStrength) * (1 - Math.exp(-strengthRate * dt));
+      if (cursorStrength < 0.005) cursorStrength = 0;
+
+      if (cursorStrength > 0) {
+        const lerpF = 1 - Math.exp(-20 * dt);
         cursorX += (targetX - cursorX) * lerpF;
         cursorY += (targetY - cursorY) * lerpF;
 
         if (spotlightRef.current) {
-          spotlightRef.current.style.opacity = "1";
+          spotlightRef.current.style.opacity = cursorStrength.toFixed(3);
           spotlightRef.current.style.transform = `translate3d(${(cursorX - 240).toFixed(1)}px, ${(cursorY - 240).toFixed(1)}px, 0)`;
         }
+      } else if (spotlightRef.current) {
+        spotlightRef.current.style.opacity = "0";
       }
 
       // 1. Update drifting dots
@@ -252,11 +280,11 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
         ctx.stroke();
       }
 
-      // 3. Bucket cursor-to-dot connecting lines (active when pointer moves)
+      // 3. Bucket cursor-to-dot connecting lines (smoothly fade in/out via cursorStrength)
       cursorBuckets[0].length = 0;
       cursorBuckets[1].length = 0;
 
-      if (pointerActive) {
+      if (cursorStrength > 0.01) {
         for (let i = 0; i < dots.length; i++) {
           const d = dots[i];
           const dx = d.x - cursorX;
@@ -268,8 +296,8 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
           cursorBuckets[bucket].push(d.x, d.y, cursorX, cursorY);
 
           // Highlight connected node with a crisp glow sprite
-          const gR = d.r * (3.2 + ratio * 2.2);
-          ctx.globalAlpha = Math.min(0.95, 0.4 + ratio * 0.55);
+          const gR = d.r * (3.0 + ratio * 2.0);
+          ctx.globalAlpha = Math.min(0.95, (0.35 + ratio * 0.55) * cursorStrength);
           ctx.drawImage(
             d.secondary ? spriteB : spriteA,
             d.x - gR,
@@ -280,7 +308,6 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
         }
         ctx.globalAlpha = 1;
 
-        // Draw cursor connection lines
         if (cursorBuckets[0].length > 0) {
           ctx.beginPath();
           const arr = cursorBuckets[0];
@@ -288,8 +315,8 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
             ctx.moveTo(arr[i], arr[i + 1]);
             ctx.lineTo(arr[i + 2], arr[i + 3]);
           }
-          ctx.strokeStyle = rgba(rgbA, 0.28);
-          ctx.lineWidth = 0.85;
+          ctx.strokeStyle = rgba(rgbA, 0.26 * cursorStrength);
+          ctx.lineWidth = 0.8;
           ctx.stroke();
         }
         if (cursorBuckets[1].length > 0) {
@@ -299,8 +326,8 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
             ctx.moveTo(arr[i], arr[i + 1]);
             ctx.lineTo(arr[i + 2], arr[i + 3]);
           }
-          ctx.strokeStyle = rgba(rgbA, 0.58);
-          ctx.lineWidth = 1.15;
+          ctx.strokeStyle = rgba(rgbA, 0.54 * cursorStrength);
+          ctx.lineWidth = 1.1;
           ctx.stroke();
         }
       }
@@ -326,14 +353,16 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
       ctx.fillStyle = rgba(rgbB, 0.62);
       ctx.fill();
 
-      // 5. Crisp glowing cursor dot
-      if (pointerActive) {
-        const haloR = 14;
+      // 5. Crisp glowing cursor dot (fades smoothly on release)
+      if (cursorStrength > 0.01) {
+        const haloR = 13;
+        ctx.globalAlpha = cursorStrength;
         ctx.drawImage(spriteA, cursorX - haloR, cursorY - haloR, haloR * 2, haloR * 2);
         ctx.beginPath();
-        ctx.arc(cursorX, cursorY, 2.6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.arc(cursorX, cursorY, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = rgba([255, 255, 255], 0.92 * cursorStrength);
         ctx.fill();
+        ctx.globalAlpha = 1;
       }
     };
 
@@ -356,7 +385,9 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("pointerout", onPointerOut);
+      document.documentElement.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
