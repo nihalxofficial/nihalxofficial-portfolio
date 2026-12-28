@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -331,8 +332,17 @@ function FilterRow({
 }
 
 function Preview({ project, onImageClick }: { project: Project; onImageClick: () => void }) {
+  const router = useRouter();
+  // Whole card opens the case study, except its own buttons/links:
+  // image keeps the lightbox, Live/Download/Source/Case Study keep theirs.
+  const openDetails = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    if (window.getSelection()?.toString()) return;
+    trackProjectClick(project.slug);
+    router.push(`/projects/${project.slug}`);
+  };
   return (
-    <div className="hud !rounded-2xl overflow-hidden h-full flex flex-col border border-white/10 hover:border-acc/40 transition-colors min-w-0 max-w-full">
+    <div onClick={openDetails} className="hud !rounded-2xl overflow-hidden h-full flex flex-col border border-white/10 hover:border-acc/40 transition-colors min-w-0 max-w-full cursor-pointer">
         {/* Browser window chrome */}
         <div className="flex items-center gap-2 border-b border-white/5 px-3 sm:px-4 py-1.5 bg-white/[0.02] min-w-0 shrink-0">
           <div className="flex items-center gap-1.5 shrink-0">
