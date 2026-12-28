@@ -115,6 +115,13 @@ export function SkillIcon({
   );
 }
 
+/* Skills the owner removed from the Tech Stack section. Filtered here so
+   the live CMS/DB list cannot bring them back; seed defaults match. */
+const REMOVED_SKILLS = new Set([
+  "javascript", "js", "tailwind css", "tailwindcss", "tailwind",
+  "heroui", "linux", "figma", "vercel", "render", "docker hub",
+]);
+
 /* ── Proficiency helpers ─────────────────────────────────────────────── */
 function proficiencyToLevel(p: Skill["proficiency"]): number {
   switch (p) {
@@ -350,7 +357,12 @@ export function Skills({
 }) {
   // Prioritize "Tech Stack" group first, and prioritize Next.js as the first skill
   const orderedGroups = useMemo(() => {
-    return [...groups]
+    return groups
+      .map((g) => ({
+        ...g,
+        skills: g.skills.filter((s) => !REMOVED_SKILLS.has(s.name.toLowerCase().trim())),
+      }))
+      .filter((g) => g.skills.length > 0)
       .sort((a, b) => {
         const aIsTech = /tech|core|stack|frontend/i.test(a.category);
         const bIsTech = /tech|core|stack|frontend/i.test(b.category);
