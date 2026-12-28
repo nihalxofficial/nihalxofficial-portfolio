@@ -48,7 +48,6 @@ const CONTENT: NavGroup = {
   id: "content",
   label: "Content Management",
   items: [
-    { href: adminHref("navigation"), label: "Navigation Manager", icon: "Compass" },
     { href: adminHref("sections/hero"), label: "Hero", icon: "Home", entity: "hero" },
     { href: adminHref("sections/about"), label: "About", icon: "User", entity: "about" },
     { href: adminHref("sections/statistics"), label: "Statistics", icon: "BarChart3", entity: "statistics" },

@@ -2,7 +2,7 @@ import { request } from "./client";
 import { listContent, updateContent } from "./content";
 import type { ComponentVisibility, ThemeSettings, TypographySettings } from "./types";
 
-/** Site settings screens: visibility, navigation order, typography, theme, branding. */
+/** Site settings screens: visibility, typography, theme, branding. */
 
 export async function fetchComponentVisibility(): Promise<ComponentVisibility[]> {
   try {
@@ -40,14 +40,6 @@ export async function updateComponentVisibility(
     const section = sections.items.find((item) => item.key === componentKey);
     if (section) await updateContent("sections", section._id, { isVisible });
   }
-}
-
-export async function reorderNavigation(items: Array<{ _id: string; order: number }>) {
-  const { data } = await request<unknown>("/admin/navigation/reorder", {
-    method: "POST",
-    body: JSON.stringify({ items }),
-  });
-  return data;
 }
 
 export async function updateTypography(settings: TypographySettings): Promise<void> {

@@ -51,12 +51,6 @@ const CARDS: Card[] = [
     icon: "Mail",
   },
   {
-    href: adminHref("navigation"),
-    label: "Navigation Manager",
-    description: "Reorder, publish and edit the site menu.",
-    icon: "Compass",
-  },
-  {
     href: adminHref("sections"),
     label: "Section Copy",
     description: "Headings and ordering for every homepage block.",
