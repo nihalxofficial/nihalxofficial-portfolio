@@ -105,11 +105,11 @@ export function ProjectDetailView({
         </div>
       </div>
 
-      {/* Balanced Top Hero: Showcase + Core Project Dossier */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-6 lg:gap-8 items-start w-full min-w-0">
+      {/* Balanced Top Hero: Showcase + Core Project Dossier (equal height) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-6 lg:gap-8 items-stretch w-full min-w-0">
         {/* Left: Visual Showcase Browser Frame */}
-        <div className="hud overflow-hidden min-w-0 w-full">
-          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-white/10 bg-white/[0.02]">
+        <div className="hud overflow-hidden min-w-0 w-full flex flex-col h-full">
+          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-white/10 bg-white/[0.02] shrink-0">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500/70 shrink-0" />
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/70 shrink-0" />
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/70 shrink-0" />
@@ -129,7 +129,7 @@ export function ProjectDetailView({
               })
             }
             aria-label={`View ${project.title} image`}
-            className="relative block aspect-[16/10] w-full bg-[#050a24] overflow-hidden cursor-zoom-in text-left"
+            className="relative block flex-1 aspect-[16/10] lg:aspect-auto lg:min-h-[360px] w-full bg-[#050a24] overflow-hidden cursor-zoom-in text-left"
           >
             {activeImage ? (
               <Image
@@ -148,7 +148,7 @@ export function ProjectDetailView({
           </button>
 
           {screenshots.length > 1 && (
-            <div className="flex gap-2 p-3 overflow-x-auto no-scrollbar border-t border-white/5 bg-[#03050f]/80">
+            <div className="flex gap-2 p-3 overflow-x-auto no-scrollbar border-t border-white/5 bg-[#03050f]/80 shrink-0">
               {screenshots.map((shot, idx) => (
                 <button
                   key={shot}
@@ -177,7 +177,7 @@ export function ProjectDetailView({
         </div>
 
         {/* Right: Clean Core Details & Actions Card */}
-        <div className="hud !bg-[#050a24]/95 p-5 sm:p-6 min-w-0 w-full flex flex-col gap-5">
+        <div className="hud !bg-[#050a24]/95 p-5 sm:p-6 min-w-0 w-full h-full flex flex-col gap-5">
           {/* Header Row */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
