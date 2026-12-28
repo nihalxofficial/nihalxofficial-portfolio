@@ -261,7 +261,7 @@ function OrbitView({
         ring.list.length === 0 ? null : (
           <div
             key={ri}
-            className="orbit-ring absolute left-1/2 top-1/2 rounded-full border border-dashed border-acc/25"
+            className="orbit-ring pointer-events-none absolute left-1/2 top-1/2 rounded-full border border-dashed border-acc/25"
             style={{
               width: `${ring.r * 2}cqw`,
               height: `${ring.r * 2}cqw`,
@@ -295,7 +295,7 @@ function OrbitView({
                         onClick={() => onPick(s)}
                         aria-label={s.name}
                         title={s.name}
-                        className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-xl grid place-items-center font-mono font-bold cursor-pointer transition hover:scale-125 ${isSelected ? "scale-125" : ""}`}
+                        className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-xl grid place-items-center font-mono font-bold cursor-pointer transition hover:scale-125 ${isSelected ? "scale-125" : ""}`}
                         style={{
                           width: "9cqw",
                           height: "9cqw",
@@ -323,7 +323,7 @@ function OrbitView({
       )}
 
       {/* Center orb */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[24cqw] h-[24cqw] rounded-full grid place-items-center text-center bg-[#050a26] ring-acc glow">
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[24cqw] h-[24cqw] rounded-full grid place-items-center text-center bg-[#050a26] ring-acc glow">
         <div key={show.id} className="fade px-2">
           <div
             className="font-display font-bold"
