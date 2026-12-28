@@ -336,6 +336,8 @@ export function JourneySection({
   const cleanEducation = useMemo(() => {
     return education
       .filter((e) => !/ssc|school/i.test(e.degree) && !/ssc/i.test(e.field))
+      // Diploma started earliest, so it stays at the very bottom.
+      .sort((a, b) => Number(/diploma/i.test(a.degree)) - Number(/diploma/i.test(b.degree)))
       .map((e) => {
         if (/diploma/i.test(e.degree) || /polytechnic/i.test(e.institution)) {
           return { ...e, period: "2023 - Present" };
@@ -344,7 +346,6 @@ export function JourneySection({
       });
   }, [education]);
 
-  const [filter, setFilter] = useState<"all" | "work" | "edu" | "milestone">("all");
   const [openId, setOpenId] = useState<string>(experience[0]?._id ?? "");
 
   // Compute unique branches for repo stats
@@ -359,18 +360,6 @@ export function JourneySection({
           <h2 className="text-3xl font-bold">
             Experience <span className="text-grad">Timeline</span>
           </h2>
-          {/* Filter chips */}
-          <div className="flex flex-wrap gap-2">
-            {(["all", "work", "edu", "milestone"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`chip ${filter === f ? "on" : ""}`}
-              >
-                {f === "all" ? "all commits" : TYPE_META[f as keyof typeof TYPE_META]?.label ?? f}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -399,7 +388,7 @@ export function JourneySection({
             <div className="absolute left-[19px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-acc via-acc2 to-transparent opacity-60" />
 
             {/* Work experience entries */}
-            {(filter === "all" || filter === "work") && experience.map((entry, i) => (
+            {experience.map((entry, i) => (
               <CommitCard
                 key={entry._id}
                 entry={entry}
@@ -410,16 +399,10 @@ export function JourneySection({
             ))}
 
             {/* Education entries */}
-            {(filter === "all" || filter === "edu") && cleanEducation.map((entry, i) => (
+            {cleanEducation.map((entry, i) => (
               <EduCard key={entry._id} entry={entry} index={i} />
             ))}
 
-            {/* Empty state for milestone filter */}
-            {filter === "milestone" && (
-              <div className="hud p-6 text-center text-slate-500 font-mono text-sm">
-                // no milestone commits yet
-              </div>
-            )}
           </div>
         </div>
 
