@@ -9,7 +9,7 @@ import { NbLogo } from "@/components/ui/nb-logo";
 
 /**
  * Shared chrome for the private auth screens (Login & Register).
- * Styled with live dynamic DNA mesh / selected background mode,
+ * Styled with unified interactive grid & dot background,
  * cyber HUD glass panel, and custom "NB" developer brand badge.
  */
 export function AuthShell({
@@ -31,7 +31,7 @@ export function AuthShell({
     // Own scroll container: the site shell locks body overflow, so without a
     // fixed-height overflow-y-auto here a tall card is clipped and unscrollable.
     <div className="relative flex h-dvh w-full flex-col items-center overflow-x-hidden overflow-y-auto bg-[#03050f] px-4 py-6 sm:py-10">
-      {/* Live Animated DNA / Selected Background Mode */}
+      {/* Unified interactive grid & dot background */}
       <DynamicSiteBackground />
 
       {/* Radial vignette overlay */}

@@ -11,7 +11,7 @@ import { findNavItem, NAV_GROUPS, type NavGroup, type NavItem } from "@/lib/admi
 import { initials } from "@/lib/utils";
 import { NbLogo } from "@/components/ui/nb-logo";
 import { useAccent } from "@/components/site/accent-context";
-import { SiteBackground, normalizeBgMode, type BackgroundMode } from "@/components/site/site-background";
+import { SiteBackground } from "@/components/site/site-background";
 import { saveSettingsField } from "@/components/admin/settings/settings-utils";
 
 /** Groups open by default; owners can collapse any group for a cleaner view. */
@@ -36,38 +36,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { collapsed, toggle } = useCollapsedGroups();
   const { accent, accentId, setAccentId } = useAccent();
-
-  const [bgMode, setBgMode] = useState<BackgroundMode>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved =
-          localStorage.getItem("portfolio_bg_mode") || localStorage.getItem("bg_mode");
-        if (saved) return normalizeBgMode(saved);
-      } catch {}
-    }
-    return "mesh";
-  });
-
-  useEffect(() => {
-    const onBgChange = (e: Event) => {
-      const mode = (e as CustomEvent).detail;
-      if (mode) {
-        setBgMode(normalizeBgMode(mode));
-      }
-    };
-    window.addEventListener("portfolio_bg_change", onBgChange);
-    return () => window.removeEventListener("portfolio_bg_change", onBgChange);
-  }, []);
-
-  const changeBgMode = useCallback((mode: BackgroundMode) => {
-    setBgMode(mode);
-    try {
-      localStorage.setItem("portfolio_bg_mode", mode);
-      localStorage.setItem("bg_mode", mode);
-      window.dispatchEvent(new CustomEvent("portfolio_bg_change", { detail: mode }));
-    } catch {}
-    void saveSettingsField("theme", { backgroundEffect: mode }).catch(() => {});
-  }, []);
 
   const changeAccent = useCallback(
     (id: string) => {
@@ -238,8 +206,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-page">
-      {/* Animated background — exact same engine as the main site */}
-      <SiteBackground accent={accent.a} secondaryAccent={accent.b} mode={bgMode} />
+      {/* Unified interactive grid & dot background */}
+      <SiteBackground accent={accent.a} secondaryAccent={accent.b} />
 
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line/50 bg-surface/80 shadow-2xl shadow-black/20 backdrop-blur-xl lg:block">
@@ -271,8 +239,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
           onToggleMenu={() => setMenuOpen((value) => !value)}
           accentId={accentId}
           onAccentChange={changeAccent}
-          bgMode={bgMode}
-          onBgModeChange={changeBgMode}
         />
         {/* Scrollable area */}
         <div className="dashboard-scroll flex-1 overflow-y-auto overflow-x-hidden">

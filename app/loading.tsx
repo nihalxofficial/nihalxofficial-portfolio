@@ -13,7 +13,7 @@ const LOADING_STEPS = [
 ];
 
 /**
- * High-tech cyber loading screen with live DNA particle mesh,
+ * High-tech loading screen with interactive grid & dot background,
  * glowing orbital NB monogram, and real-time terminal telemetry.
  */
 export default function HomeLoading() {
@@ -33,7 +33,7 @@ export default function HomeLoading() {
       className="fixed inset-0 z-[200] grid place-items-center overflow-hidden bg-[#03050f] px-4 select-none"
       aria-label="Loading Full Stack Developer Environment"
     >
-      {/* Dynamic Animated DNA Background (runs user's selected mode) */}
+      {/* Unified interactive grid & dot background */}
       <DynamicSiteBackground />
 
       {/* Radial vignette overlay to frame the center console */}

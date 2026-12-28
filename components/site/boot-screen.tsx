@@ -14,7 +14,7 @@ const BOOT_LINES = [
 
 /**
  * Single, full-screen cyber terminal boot sequence.
- * Features live DNA particle mesh, rotating orbital HUD rings,
+ * Features unified interactive grid & dot background, rotating orbital HUD rings,
  * and high-contrast telemetry readout.
  * Click or keypress to skip instantly.
  */
@@ -56,7 +56,7 @@ export function BootScreen({ done }: { done: () => void }) {
       }`}
       aria-label="Boot screen - click anywhere to skip"
     >
-      {/* Live Selected DNA Background */}
+      {/* Unified interactive grid & dot background */}
       <DynamicSiteBackground />
 
       {/* Radial vignette overlay */}

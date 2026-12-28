@@ -76,7 +76,6 @@ const CUSTOMIZATION: NavGroup = {
   items: [
     { href: adminHref("settings/global"), label: "Global Settings", icon: "Globe" },
     { href: adminHref("settings/theme"), label: "Theme & Colors", icon: "Palette" },
-    { href: adminHref("settings/background"), label: "Background Settings", icon: "Sparkles" },
     { href: adminHref("settings/typography"), label: "Typography", icon: "Type" },
     { href: adminHref("settings/branding"), label: "Assets & Branding", icon: "ImagePlus" },
   ],

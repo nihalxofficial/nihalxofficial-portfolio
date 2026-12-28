@@ -1,38 +1,45 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BackgroundMode, normalizeBgMode, SiteBackground } from "@/components/site/site-background";
+import { SiteBackground } from "@/components/site/site-background";
+
+const ACCENT_COLORS: Record<string, [string, string]> = {
+  cyan: ["#00e5ff", "#7c4dff"],
+  emerald: ["#22ff9c", "#00b8ff"],
+  magenta: ["#ff4ecd", "#7c4dff"],
+  amber: ["#ffb020", "#ff4d6d"],
+};
 
 /**
- * Client component that hydrates the user's saved background mode (default: "mesh")
- * and accent color from localStorage, then renders the animated SiteBackground engine.
- * Used across loading, 404, and boot overlays to ensure the mesh mode flows consistently.
+ * Client wrapper that hydrates the visitor's active accent color and renders
+ * the unified SiteBackground across loading, 404, auth, and boot screens.
  */
 export function DynamicSiteBackground() {
-  const [mode, setMode] = useState<BackgroundMode>("mesh");
-  const [accent, setAccent] = useState("#00e5ff");
+  const [colors, setColors] = useState<[string, string]>(["#00e5ff", "#7c4dff"]);
 
   useEffect(() => {
-    try {
-      const savedMode =
-        localStorage.getItem("portfolio_bg_mode") || localStorage.getItem("bg_mode");
-      if (savedMode) {
-        setMode(normalizeBgMode(savedMode));
+    const sync = () => {
+      try {
+        const saved =
+          localStorage.getItem("portfolio_accent") || localStorage.getItem("accent");
+        if (saved && ACCENT_COLORS[saved]) {
+          setColors(ACCENT_COLORS[saved]);
+        }
+      } catch {}
+    };
+
+    sync();
+    const onAccentChange = (e: Event) => {
+      const id = (e as CustomEvent).detail as string | undefined;
+      if (id && ACCENT_COLORS[id]) {
+        setColors(ACCENT_COLORS[id]);
+      } else {
+        sync();
       }
-      const savedAccent =
-        localStorage.getItem("portfolio_accent") || localStorage.getItem("accent");
-      const ACCENT_COLORS: Record<string, string> = {
-        cyan: "#00e5ff",
-        emerald: "#22ff9c",
-        magenta: "#ff4ecd",
-        amber: "#ffb020",
-      };
-      if (savedAccent && ACCENT_COLORS[savedAccent]) {
-        setAccent(ACCENT_COLORS[savedAccent]);
-      }
-    } catch {}
+    };
+    window.addEventListener("portfolio_accent_change", onAccentChange);
+    return () => window.removeEventListener("portfolio_accent_change", onAccentChange);
   }, []);
 
-  return <SiteBackground accent={accent} mode={mode} />;
+  return <SiteBackground accent={colors[0]} secondaryAccent={colors[1]} />;
 }
-

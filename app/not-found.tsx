@@ -21,7 +21,7 @@ export default async function NotFound() {
 
   return (
     <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#03050f] px-6 py-20">
-      {/* Dynamic Animated DNA Background */}
+      {/* Unified interactive grid & dot background */}
       <DynamicSiteBackground />
       {/* Grid background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 grid-bg opacity-30" />

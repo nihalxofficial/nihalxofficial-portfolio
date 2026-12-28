@@ -39,12 +39,6 @@ const CARDS: Card[] = [
     icon: "Palette",
   },
   {
-    href: adminHref("settings/background"),
-    label: "Background Settings",
-    description: "3D wire mesh, matrix rain or a minimal grid.",
-    icon: "Sparkles",
-  },
-  {
     href: adminHref("settings/typography"),
     label: "Typography",
     description: "Body, heading and monospace fonts.",

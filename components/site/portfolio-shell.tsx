@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AccentProvider, ACCENTS, useAccent } from "@/components/site/accent-context";
 import { AiChatProvider } from "@/components/site/ai-chat-context";
 import { SmoothScroll, useLenis } from "@/components/providers/smooth-scroll";
@@ -10,7 +10,7 @@ import { CommandPalette } from "@/components/site/command-palette";
 import { Dock } from "@/components/site/dock";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
-import { BackgroundMode, normalizeBgMode, SiteBackground } from "@/components/site/site-background";
+import { SiteBackground } from "@/components/site/site-background";
 import { StatusBar } from "@/components/site/status-bar";
 import { TopBar } from "@/components/site/top-bar";
 import { useActiveSection } from "@/hooks/useActiveSection";
@@ -28,21 +28,6 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
   const { scrollTo } = useLenis();
 
   const [booted, setBooted] = useState(false);
-  // Owner-selected background default (persisted on `settings.theme`).
-  const defaultBg = normalizeBgMode(
-    settings?.theme?.backgroundEffect || settings?.backgroundEffect,
-    "mesh"
-  );
-  const [bgMode, setBgMode] = useState<BackgroundMode>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved =
-          localStorage.getItem("portfolio_bg_mode") || localStorage.getItem("bg_mode");
-        if (saved) return normalizeBgMode(saved, defaultBg);
-      } catch {}
-    }
-    return defaultBg;
-  });
   const [palette, setPalette] = useState(false);
   const [toast, setToast] = useState("");
 
@@ -51,43 +36,6 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
     const t = setTimeout(() => setToast(""), 2200);
     return () => clearTimeout(t);
   }, []);
-
-  // Hydrate background mode preference (default: "mesh")
-  const isBgHydrated = useRef(false);
-
-  useEffect(() => {
-    try {
-      const saved =
-        localStorage.getItem("portfolio_bg_mode") || localStorage.getItem("bg_mode");
-      if (saved) {
-        setBgMode(normalizeBgMode(saved, defaultBg));
-      } else if (defaultBg) {
-        setBgMode(defaultBg);
-      }
-    } catch {}
-    isBgHydrated.current = true;
-  }, [defaultBg]);
-
-  const changeBgMode = useCallback(
-    (mode: BackgroundMode) => {
-      const normalized = normalizeBgMode(mode);
-      setBgMode(normalized);
-      try {
-        localStorage.setItem("portfolio_bg_mode", normalized);
-        localStorage.setItem("bg_mode", normalized);
-      } catch {}
-      notify(
-        `Background: ${
-          normalized === "mesh"
-            ? "Wire Mesh"
-            : normalized === "rain"
-            ? "Matrix Rain"
-            : "Minimal Grid"
-        }`
-      );
-    },
-    [notify]
-  );
 
   // Active section tracking via IntersectionObserver
   const hrefs = navigation.map((n) => n.href);
@@ -162,8 +110,8 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
       {/* Boot screen (once per session) */}
       {!booted && <BootScreen done={finishBoot} />}
 
-      {/* Animated background */}
-      <SiteBackground accent={accent.a} mode={bgMode} />
+      {/* Unified interactive grid & dot background */}
+      <SiteBackground accent={accent.a} secondaryAccent={accent.b} />
 
       {/* Top bar */}
       <TopBar
@@ -175,8 +123,6 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
         setAccentId={changeAccent}
         openPalette={() => setPalette(true)}
         onHireMeClick={scrollToContact}
-        bgMode={bgMode}
-        setBgMode={changeBgMode}
       />
 
       {/* Main content row */}
@@ -210,8 +156,6 @@ function ShellInner({ children, navigation, settings }: PortfolioShellProps) {
         navigation={navigation}
         settings={settings}
         setAccentId={changeAccent}
-        bgMode={bgMode}
-        setBgMode={changeBgMode}
         notify={notify}
       />
 

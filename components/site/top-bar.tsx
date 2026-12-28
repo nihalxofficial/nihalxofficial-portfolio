@@ -2,7 +2,6 @@
 
 import {
   Command,
-  Network,
   Palette,
   Search,
   Send,
@@ -11,8 +10,7 @@ import { useLenis } from "@/components/providers/smooth-scroll";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { NbLogo } from "@/components/ui/nb-logo";
 import { ACCENTS } from "@/components/site/accent-context";
-import type { BackgroundMode } from "@/components/site/site-background";
-import type { NavigationItem, SiteBranding, SiteSettings } from "@/lib/types";
+import type { NavigationItem, SiteBranding } from "@/lib/types";
 import { initials } from "@/lib/utils";
 
 /** Breadcrumb file name for each section href key */
@@ -44,8 +42,6 @@ interface TopBarProps {
   setAccentId: (id: string) => void;
   openPalette: () => void;
   onHireMeClick: () => void;
-  bgMode?: BackgroundMode;
-  setBgMode?: (mode: BackgroundMode) => void;
 }
 
 export function TopBar({
@@ -57,15 +53,8 @@ export function TopBar({
   setAccentId,
   openPalette,
   onHireMeClick,
-  bgMode = "mesh",
-  setBgMode,
 }: TopBarProps) {
   const { scrollTo } = useLenis();
-  const cycleBg = () => {
-    if (!setBgMode) return;
-    const next: BackgroundMode = bgMode === "mesh" ? "rain" : bgMode === "rain" ? "none" : "mesh";
-    setBgMode(next);
-  };
   const mark = branding?.mark?.trim() || initials(siteName);
 
   // Resolve the breadcrumb file for current active section
@@ -131,26 +120,6 @@ export function TopBar({
         >
           <Search size={16} />
         </button>
-
-        {/* Dynamic Background Effect selector (Mesh / Rain / Grid) */}
-        {setBgMode && (
-          <button
-            onClick={cycleBg}
-            title={`Background: ${
-              bgMode === "mesh"
-                ? "Wire Mesh"
-                : bgMode === "rain"
-                ? "Matrix Rain"
-                : "Minimal Grid"
-            }`}
-            className="flex items-center gap-1.5 hud !rounded-full px-2.5 py-1.5 font-mono text-[11px] text-slate-300 hover:text-acc hover:border-acc/40 transition-colors cursor-pointer shrink-0"
-          >
-            <Network size={14} strokeWidth={1.5} className="text-acc" />
-            <span className="font-medium text-[11px]">
-              {bgMode === "mesh" ? "Mesh" : bgMode === "rain" ? "Rain" : "Grid"}
-            </span>
-          </button>
-        )}
 
         {/* Accent color picker */}
         <div className="flex items-center gap-1 sm:gap-1.5 hud !rounded-full px-1.5 sm:px-2.5 py-1 sm:py-2 shrink-0" title="Accent color">

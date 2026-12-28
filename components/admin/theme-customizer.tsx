@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ACCENTS } from "@/components/site/accent-context";
-import { normalizeBgMode, type BackgroundMode } from "@/components/site/site-background";
 import { Icon } from "@/components/ui/icon";
 import { adminHref } from "@/lib/admin-routes";
 import type { SiteTheme } from "@/lib/types";
@@ -11,22 +10,13 @@ import { loadSettings, saveSettingsField, toMessage } from "@/components/admin/s
 /**
  * Quick theme customizer for the dashboard navbar.
  *
- * A compact palette + background picker that writes the site default straight
- * to `settings.theme` — the SAME presets and engines the public site uses, so
- * there is no second theme system. Choosing an accent also recolours the
- * dashboard immediately as a live preview; the public site follows on its next
- * revalidation, and each visitor's own saved choice still wins over the default.
+ * A compact accent picker that writes the site default straight to
+ * `settings.theme`. Choosing an accent also recolours the dashboard immediately
+ * as a live preview.
  */
-
-const BACKGROUNDS: Array<{ id: BackgroundMode; label: string; icon: string }> = [
-  { id: "mesh", label: "Wire Mesh", icon: "Activity" },
-  { id: "rain", label: "Matrix Rain", icon: "Terminal" },
-  { id: "none", label: "Minimal Grid", icon: "LayoutDashboard" },
-];
 
 interface ThemeState {
   accentId: string;
-  backgroundEffect: string;
   palette: { primary: string; secondary: string; background: string; text: string };
 }
 
@@ -34,7 +24,6 @@ function normalizeTheme(raw: unknown): ThemeState {
   const t = (raw ?? {}) as SiteTheme;
   return {
     accentId: typeof t.accentId === "string" ? t.accentId : "",
-    backgroundEffect: normalizeBgMode(t.backgroundEffect, "mesh"),
     palette: {
       primary: t.palette?.primary ?? "",
       secondary: t.palette?.secondary ?? "",
@@ -83,7 +72,6 @@ export function ThemeCustomizerMenu() {
     try {
       await saveSettingsField("theme", {
         accentId: next.accentId,
-        backgroundEffect: next.backgroundEffect,
         palette: next.palette,
       });
     } catch (cause) {
@@ -108,16 +96,6 @@ export function ThemeCustomizerMenu() {
         window.dispatchEvent(new CustomEvent("portfolio_accent_change", { detail: targetId }));
       } catch {}
     }
-  }
-
-  function chooseBackground(mode: BackgroundMode) {
-    if (!theme) return;
-    void persist({ ...theme, backgroundEffect: mode });
-    try {
-      localStorage.setItem("portfolio_bg_mode", mode);
-      localStorage.setItem("bg_mode", mode);
-      window.dispatchEvent(new CustomEvent("portfolio_bg_change", { detail: mode }));
-    } catch {}
   }
 
   return (
@@ -163,30 +141,6 @@ export function ThemeCustomizerMenu() {
                   style={{ background: `linear-gradient(135deg, ${accent.a}, ${accent.b})` }}
                 >
                   {selected ? <Icon name="Check" className="h-4 w-4 text-white" /> : null}
-                </button>
-              );
-            })}
-          </div>
-
-          <p className="mono mb-2 mt-4 text-[9.5px] uppercase tracking-[0.16em] text-faint">Background</p>
-          <div className="grid grid-cols-3 gap-2">
-            {BACKGROUNDS.map((bg) => {
-              const selected = normalizeBgMode(theme?.backgroundEffect, "mesh") === bg.id;
-              return (
-                <button
-                  key={bg.id}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => chooseBackground(bg.id)}
-                  disabled={busy}
-                  className={`flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[10px] transition-colors disabled:opacity-60 ${
-                    selected
-                      ? "border-accent/60 bg-accent/10 text-accent"
-                      : "border-line text-muted hover:border-line-strong"
-                  }`}
-                >
-                  <Icon name={bg.icon} className="h-4 w-4" />
-                  {bg.label}
                 </button>
               );
             })}

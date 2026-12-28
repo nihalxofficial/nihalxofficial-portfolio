@@ -66,7 +66,6 @@ function iconFor(platform: string): string {
 const MODULE_LINKS: Array<{ href: string; label: string; icon: string }> = [
   { href: adminHref("settings/branding"), label: "Assets & Branding", icon: "ImagePlus" },
   { href: adminHref("settings/theme"), label: "Theme & Colors", icon: "Palette" },
-  { href: adminHref("settings/background"), label: "Background", icon: "Sparkles" },
   { href: adminHref("settings/typography"), label: "Typography", icon: "Type" },
 ];
 

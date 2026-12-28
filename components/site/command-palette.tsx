@@ -5,18 +5,15 @@ import {
   BookOpen,
   Bot,
   Briefcase,
-  CloudRain,
   Command,
   Copy,
   CornerDownLeft,
   Cpu,
   FolderKanban,
   GraduationCap,
-  Grid,
   Home,
   Layers,
   Mail,
-  Network,
   Palette,
   Rocket,
   Search,
@@ -30,7 +27,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { scrollToTarget } from "@/components/providers/smooth-scroll";
 import { ACCENTS } from "@/components/site/accent-context";
 import { useAiChat } from "@/components/site/ai-chat-context";
-import type { BackgroundMode } from "@/components/site/site-background";
 import type { NavigationItem, SiteSettings } from "@/lib/types";
 
 const ICON_BY_KEY: Record<string, LucideIcon> = {
@@ -67,10 +63,6 @@ interface CommandPaletteProps {
   navigation: NavigationItem[];
   settings: SiteSettings | null;
   setAccentId: (id: string) => void;
-  bgMode?: BackgroundMode;
-  setBgMode?: (mode: BackgroundMode) => void;
-  rain?: boolean;
-  setRain?: (b: boolean) => void;
   notify: (s: string) => void;
 }
 
@@ -80,8 +72,6 @@ export function CommandPalette({
   navigation,
   settings,
   setAccentId,
-  bgMode = "mesh",
-  setBgMode,
   notify,
 }: CommandPaletteProps) {
   const [q, setQ] = useState("");
@@ -127,30 +117,6 @@ export function CommandPalette({
         run: () => setAccentId(a.id),
       })),
       {
-        id: "bg-mesh",
-        label: "Background: Wire Mesh",
-        hint: bgMode === "mesh" ? "Active" : "3D geometric network mesh",
-        icon: Network,
-        group: "Appearance",
-        run: () => setBgMode?.("mesh"),
-      },
-      {
-        id: "bg-rain",
-        label: "Background: Matrix Code Rain",
-        hint: bgMode === "rain" ? "Currently active" : "Classic falling green/accent matrix",
-        icon: CloudRain,
-        group: "Appearance",
-        run: () => setBgMode?.("rain"),
-      },
-      {
-        id: "bg-grid",
-        label: "Background: Minimal Cyber Grid",
-        hint: bgMode === "none" ? "Currently active" : "Clean dark space grid",
-        icon: Grid,
-        group: "Appearance",
-        run: () => setBgMode?.("none"),
-      },
-      {
         id: "copy-email",
         label: "Copy email address",
         hint: email || "not configured",
@@ -171,7 +137,7 @@ export function CommandPalette({
         run: () => scrollTo("#contact"),
       },
     ],
-    [navigation, email, bgMode, setBgMode, setAccentId, notify, openChat]
+    [navigation, email, setAccentId, notify, openChat]
   );
 
   const list = useMemo(() => {

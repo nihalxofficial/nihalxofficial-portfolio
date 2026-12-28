@@ -35,10 +35,6 @@ const LenisContext = createContext<LenisContextValue>({
  */
 export const useLenis = () => useContext(LenisContext);
 
-/**
- * `#projects` resolves to the `#showcase` element, since the projects block is
- * the one that renders. Keeps saved nav links pointing at a section that exists.
- */
 const ANCHOR_ALIASES: Record<string, string> = {
   "#projects": "#showcase",
 };
@@ -48,26 +44,27 @@ function resolveAnchor(target: string): string {
 }
 
 /**
- * Programmatic helper usable outside of React component trees if needed.
+ * Programmatic helper usable outside React component trees.
  */
 export function scrollToTarget(
   target: string | number | HTMLElement,
   options?: LenisScrollToOptions
 ) {
   const normalised = typeof target === "string" ? resolveAnchor(target) : target;
+  const globalLenis = (typeof window !== "undefined"
+    ? (window as unknown as { lenis?: Lenis }).lenis
+    : undefined);
 
-  if (typeof window !== "undefined" && (window as unknown as { lenis?: Lenis }).lenis) {
-    const lenis = (window as unknown as { lenis: Lenis }).lenis;
-    lenis.scrollTo(normalised, {
+  if (globalLenis) {
+    globalLenis.scrollTo(normalised, {
       offset: options?.offset ?? -20,
-      duration: options?.duration ?? 1.2,
+      duration: options?.duration ?? 1.05,
       immediate: options?.immediate ?? false,
       lock: options?.lock ?? false,
     });
     return;
   }
 
-  // Fallback for SSR or environments where Lenis is disabled
   if (typeof normalised === "number") {
     const stage = document.getElementById("stage");
     if (stage) stage.scrollTo({ top: normalised, behavior: "smooth" });
@@ -79,10 +76,11 @@ export function scrollToTarget(
 }
 
 /**
- * High-vibe inertial smooth-scroll provider powered by Lenis v1.
+ * Fresh, zero-lag Lenis v1 smooth-scroll provider.
  *
- * Configured specifically for the OS shell layout (#stage scroll container).
- * Uses exponential ease-out curve for that ultra-luxurious, cinematic feel.
+ * Uses a single controlled rAF loop, keeps `ResizeObserver` synced so dynamic
+ * sections never cause stale scroll limits, and explicitly disables native CSS
+ * `scroll-behavior: smooth` on the active container so nothing fights Lenis.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -92,54 +90,62 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Admin dashboard uses native scrolling
     if (isAdmin) return;
-
-    // Respect visitor's reduced motion OS setting
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const stage = document.getElementById("stage");
-    if (!stage) return;
+    const content = stage
+      ? document.getElementById("stage-content") ||
+        (stage.firstElementChild as HTMLElement | null) ||
+        stage
+      : undefined;
 
-    // Force native smooth scroll off so it never fights Lenis frame-by-frame
-    const prevBehavior = stage.style.scrollBehavior;
-    stage.style.scrollBehavior = "auto";
-
-    const content =
-      document.getElementById("stage-content") ||
-      (stage.firstElementChild as HTMLElement | null) ||
-      stage;
+    // Ensure native smooth scroll never competes with Lenis
+    const prevBehavior = stage ? stage.style.scrollBehavior : "";
+    if (stage) stage.style.scrollBehavior = "auto";
 
     const lenis = new Lenis({
-      wrapper: stage,
-      content,
-      eventsTarget: stage,
-      // Silky, soft inertial glide tuned for zero stutter on 60/120/144Hz
+      ...(stage ? { wrapper: stage, content, eventsTarget: stage } : {}),
       lerp: 0.085,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.15,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.0,
       syncTouch: false,
       infinite: false,
-      autoRaf: true,
+      autoRaf: false,
       anchors: false,
-      prevent: (node: HTMLElement) => {
-        return (
-          node.hasAttribute("data-lenis-prevent") ||
-          Boolean(node.closest("[data-lenis-prevent]"))
-        );
-      },
+      prevent: (node: HTMLElement) =>
+        node.hasAttribute("data-lenis-prevent") ||
+        Boolean(node.closest("[data-lenis-prevent]")),
     });
 
     lenisRef.current = lenis;
     setLenisInstance(lenis);
     (window as unknown as { lenis?: Lenis }).lenis = lenis;
 
+    // Single crisp rAF loop
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    // Keep Lenis bounds accurate when dynamic content/images load
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => lenis.resize());
+      if (stage) ro.observe(stage);
+      if (content) ro.observe(content);
+    }
+
     return () => {
+      cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
       lenis.destroy();
-      stage.style.scrollBehavior = prevBehavior;
+      if (stage) stage.style.scrollBehavior = prevBehavior;
       lenisRef.current = null;
       setLenisInstance(null);
       if ((window as unknown as { lenis?: Lenis }).lenis === lenis) {
@@ -154,7 +160,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         if (lenisRef.current) {
           lenisRef.current.scrollTo(selector, {
             offset: options?.offset ?? -20,
-            duration: options?.duration ?? 1.2,
+            duration: options?.duration ?? 1.05,
             immediate: options?.immediate ?? false,
             lock: options?.lock ?? false,
           });
@@ -171,9 +177,6 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
           scrollWith(selector);
           return;
         }
-        // Anchor is not on the current page. From a sub-page, send the visitor to
-        // the matching home section; on the home page itself a hidden block is a
-        // harmless no-op rather than a broken scroll.
         if (pathname && pathname !== "/") router.push(`/${selector}`);
         return;
       }
