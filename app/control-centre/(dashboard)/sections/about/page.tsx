@@ -195,7 +195,7 @@ export default function AboutManagerPage() {
   if (loading) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">About Section</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">About Section</h1>
         <LoadingState message="Loading about section..." />
       </div>
     );
@@ -204,7 +204,7 @@ export default function AboutManagerPage() {
   if (error || !about) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">About Section</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">About Section</h1>
         <ErrorState message={error || "About section not found"} retry={loadAbout} />
       </div>
     );
@@ -213,7 +213,7 @@ export default function AboutManagerPage() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-ink">About / Who Am I</h1>
           <p className="mt-2 text-[14px] text-muted">
@@ -228,7 +228,7 @@ export default function AboutManagerPage() {
         />
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         <AiGenerate
           entity="about"
           label="About"
@@ -375,7 +375,7 @@ export default function AboutManagerPage() {
 
         {/* Highlights */}
         <DashboardCard icon="Star" title="Highlights" description="Key points and achievements">
-          <div className="space-y-6">
+          <div className="space-y-4">
             {about.highlights.map((highlight, index) => (
               <div
                 key={index}

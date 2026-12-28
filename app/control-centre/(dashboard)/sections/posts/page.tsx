@@ -194,7 +194,7 @@ export default function PostsManagerPage() {
   if (loading) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Blog Posts</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Blog Posts</h1>
         <LoadingState message="Loading posts..." />
       </div>
     );
@@ -203,7 +203,7 @@ export default function PostsManagerPage() {
   if (error) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Blog Posts</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Blog Posts</h1>
         <ErrorState message={error} retry={loadPosts} />
       </div>
     );
@@ -212,7 +212,7 @@ export default function PostsManagerPage() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-ink">Blog Posts</h1>
           <p className="mt-2 text-[14px] text-muted">
@@ -230,7 +230,7 @@ export default function PostsManagerPage() {
 
       {/* Create/Edit Form */}
       {(creating || editing) && (
-        <div className="mb-6 space-y-6">
+        <div className="mb-4 space-y-6">
           <AiGenerate
             entity="blog"
             label="Post"

@@ -239,7 +239,7 @@ export default function SectionsManagerPage() {
   if (loading) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Sections & Section Items</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Sections & Section Items</h1>
         <LoadingState message="Loading sections and items..." />
       </div>
     );
@@ -248,14 +248,14 @@ export default function SectionsManagerPage() {
   if (error) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Sections & Section Items</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Sections & Section Items</h1>
         <ErrorState message={error} retry={loadSections} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>

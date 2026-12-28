@@ -73,7 +73,7 @@ export default function ProjectAnalyticsPage() {
   const rangeMeta = RANGES.find((r) => r.days === days);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <SectionHeader
         eyebrow="Overview"
         title="Project Analytics"

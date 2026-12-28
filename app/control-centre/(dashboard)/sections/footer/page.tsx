@@ -108,7 +108,7 @@ export default function FooterManagementPage() {
   if (loading) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Footer</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Footer</h1>
         <LoadingState message="Loading footer copy..." />
       </div>
     );
@@ -117,7 +117,7 @@ export default function FooterManagementPage() {
   if (error || !footer) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Footer</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Footer</h1>
         <ErrorState message={error || "Footer copy is unavailable"} retry={loadFooter} />
       </div>
     );
@@ -125,7 +125,7 @@ export default function FooterManagementPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-ink">Footer</h1>
           <p className="mt-2 text-[14px] text-muted">
@@ -144,7 +144,7 @@ export default function FooterManagementPage() {
         </a>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         <AiGenerate
           entity="footer"
           label="Footer"

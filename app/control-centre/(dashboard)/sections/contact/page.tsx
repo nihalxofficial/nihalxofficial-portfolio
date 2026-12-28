@@ -140,13 +140,13 @@ export default function ContactManagementPage() {
     setData({ ...data, socialLinks: updated });
   }
 
-  if (loading) return <div><h1 className="mb-6 text-2xl font-bold text-ink">Contact Section</h1><LoadingState message="Loading contact settings..." /></div>;
-  if (error || !data) return <div><h1 className="mb-6 text-2xl font-bold text-ink">Contact Section</h1><ErrorState message={error || "Not found"} retry={loadData} /></div>;
+  if (loading) return <div><h1 className="mb-4 text-2xl font-bold text-ink">Contact Section</h1><LoadingState message="Loading contact settings..." /></div>;
+  if (error || !data) return <div><h1 className="mb-4 text-2xl font-bold text-ink">Contact Section</h1><ErrorState message={error || "Not found"} retry={loadData} /></div>;
 
   return (
     <div>
       {/* Header */}
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-ink">Contact Section</h1>
           <p className="mt-2 text-[14px] text-muted">Manage contact details, social links, and section visibility</p>
@@ -159,7 +159,7 @@ export default function ContactManagementPage() {
         )}
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         <AiGenerate
           entity="contact"
           label="Contact"

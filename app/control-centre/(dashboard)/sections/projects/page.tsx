@@ -200,7 +200,7 @@ export default function ProjectsManagerPage() {
   if (loading) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Projects</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Projects</h1>
         <LoadingState message="Loading projects..." />
       </div>
     );
@@ -209,7 +209,7 @@ export default function ProjectsManagerPage() {
   if (error) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Projects</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Projects</h1>
         <ErrorState message={error} retry={loadProjects} />
       </div>
     );
@@ -236,7 +236,7 @@ export default function ProjectsManagerPage() {
 
       {/* Create/Edit Form */}
       {(creating || editing) && (
-        <div className="mb-6 space-y-6">
+        <div className="mb-4 space-y-6">
           <AiGenerate
             entity="project"
             label="Project"

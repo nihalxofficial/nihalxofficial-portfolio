@@ -97,7 +97,7 @@ export default function GlobalSettingsPage() {
   if (loading) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Global Settings</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Global Settings</h1>
         <LoadingState message="Loading settings..." />
       </div>
     );
@@ -106,7 +106,7 @@ export default function GlobalSettingsPage() {
   if (error || !settings) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Global Settings</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Global Settings</h1>
         <ErrorState message={error || "Settings not found"} retry={loadSettings} />
       </div>
     );
@@ -122,7 +122,7 @@ export default function GlobalSettingsPage() {
         </p>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         <AiGenerate
           entity="siteSettings"
           label="Site settings"

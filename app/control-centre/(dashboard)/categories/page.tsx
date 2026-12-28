@@ -157,7 +157,7 @@ export default function CategoriesManagerPage() {
   const formOpen = creating || editing !== null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <SectionHeader
         eyebrow="// content management"
         title="Project Categories"

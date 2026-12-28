@@ -178,18 +178,15 @@ export default function HeroManagementPage() {
     }
   }
 
-  if (loading) return <div><h1 className="mb-6 text-2xl font-bold text-ink">Hero Section</h1><LoadingState message="Loading hero section..." /></div>;
-  if (error || !hero) return <div><h1 className="mb-6 text-2xl font-bold text-ink">Hero Section</h1><ErrorState message={error || "Hero section not found"} retry={loadHero} /></div>;
+  if (loading) return <div><LoadingState message="Loading hero section..." /></div>;
+  if (error || !hero) return <div><ErrorState message={error || "Hero section not found"} retry={loadHero} /></div>;
 
   return (
-    <div>
-      <div className="mb-8 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-ink">Hero Section</h1>
-          <p className="mt-2 text-[14px] text-muted">Manage your homepage hero banner content and CTAs</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[13px] text-muted">Visible</span>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] text-muted">Manage your homepage hero banner content and CTAs</p>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[12.5px] text-muted">Visible</span>
           <Switch
             isSelected={visible}
             isDisabled={togglingVisible}
@@ -198,7 +195,7 @@ export default function HeroManagementPage() {
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         <AiGenerate
           entity="hero"
           label="Hero"
@@ -230,7 +227,7 @@ export default function HeroManagementPage() {
         </DashboardCard>
 
         <DashboardCard icon="MousePointer" title="Call-to-Action Buttons" description="Primary and secondary CTAs">
-          <div className="space-y-6">
+          <div className="space-y-4">
             <div className="space-y-3">
               <h4 className="text-[13px] font-semibold text-ink">Primary CTA</h4>
               <Field label="Label"><Input placeholder="Get in touch" value={hero.primaryCta.label} onChange={(e) => updateField("primaryCta.label", e.target.value)} className={inputCls} /></Field>

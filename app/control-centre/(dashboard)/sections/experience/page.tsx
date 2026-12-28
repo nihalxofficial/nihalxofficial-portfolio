@@ -150,7 +150,7 @@ export default function ExperienceManagerPage() {
   if (loading) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Experience</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Experience</h1>
         <LoadingState message="Loading experiences..." />
       </div>
     );
@@ -159,7 +159,7 @@ export default function ExperienceManagerPage() {
   if (error) {
     return (
       <div>
-        <h1 className="mb-6 text-2xl font-bold text-ink">Experience</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">Experience</h1>
         <ErrorState message={error} retry={loadExperiences} />
       </div>
     );
@@ -168,7 +168,7 @@ export default function ExperienceManagerPage() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-ink">Work Experience</h1>
           <p className="mt-2 text-[14px] text-muted">

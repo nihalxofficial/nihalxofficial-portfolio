@@ -115,7 +115,7 @@ export default function AdminAnalyticsPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mono text-[10px] uppercase tracking-[0.22em] text-accent">Dashboard</p>

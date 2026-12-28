@@ -106,12 +106,12 @@ export default function StatisticsManagerPage() {
   }
   function cancelEdit() { setEditing(null); setCreating(false); setFormData({}); }
 
-  if (loading) return <div><h1 className="mb-6 text-2xl font-bold text-ink">Statistics</h1><LoadingState message="Loading statistics..." /></div>;
-  if (error) return <div><h1 className="mb-6 text-2xl font-bold text-ink">Statistics</h1><ErrorState message={error} retry={loadStats} /></div>;
+  if (loading) return <div><h1 className="mb-4 text-2xl font-bold text-ink">Statistics</h1><LoadingState message="Loading statistics..." /></div>;
+  if (error) return <div><h1 className="mb-4 text-2xl font-bold text-ink">Statistics</h1><ErrorState message={error} retry={loadStats} /></div>;
 
   return (
     <div>
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-ink">Statistics / Numbers Speak</h1>
           <p className="mt-2 text-[14px] text-muted">Manage your key metrics and achievement numbers</p>

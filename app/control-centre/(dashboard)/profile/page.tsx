@@ -35,7 +35,7 @@ export default function AdminProfilePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <SectionHeader
         eyebrow="System"
         title="Profile & Security"
