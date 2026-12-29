@@ -49,6 +49,12 @@ const BRAND_ALIASES: Record<string, string> = {
   "socketio": "SiSocketdotio",
   "heroui": "SiHeroui",
   "neon": "SiNeon",
+  "jwt": "SiJsonwebtokens",
+  "jsonwebtoken": "SiJsonwebtokens",
+  "json web token": "SiJsonwebtokens",
+  "stripe": "SiStripe",
+  "react native": "SiReact",
+  "reactnative": "SiReact",
 };
 
 /**
