@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { LayoutGrid, Orbit, Search, ArrowUpRight } from "lucide-react";
 import { AnimatedProgressBar, AnimatedNumber } from "@/components/ui/animated-progress";
 import { Icon } from "@/components/ui/icon";
+import { REMOVED_SKILLS } from "@/lib/skills-filter";
 import type { Project, SectionMeta, SkillGroup, Skill } from "@/lib/types";
 
 /* ── Common Tech Brand Aliases ────────────────────────────────────────── */
@@ -114,13 +115,6 @@ export function SkillIcon({
     </span>
   );
 }
-
-/* Skills the owner removed from the Tech Stack section. Filtered here so
-   the live CMS/DB list cannot bring them back; seed defaults match. */
-export const REMOVED_SKILLS = new Set([
-  "javascript", "js", "tailwind css", "tailwindcss", "tailwind",
-  "heroui", "linux", "figma", "vercel", "render", "docker hub",
-]);
 
 /* ── Proficiency helpers ─────────────────────────────────────────────── */
 function proficiencyToLevel(p: Skill["proficiency"]): number {
