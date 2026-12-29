@@ -117,7 +117,7 @@ export function SkillIcon({
 
 /* Skills the owner removed from the Tech Stack section. Filtered here so
    the live CMS/DB list cannot bring them back; seed defaults match. */
-const REMOVED_SKILLS = new Set([
+export const REMOVED_SKILLS = new Set([
   "javascript", "js", "tailwind css", "tailwindcss", "tailwind",
   "heroui", "linux", "figma", "vercel", "render", "docker hub",
 ]);

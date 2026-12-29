@@ -6,7 +6,7 @@ import { Hero } from "@/components/site/hero";
 import { PortfolioShell } from "@/components/site/portfolio-shell";
 import { Services } from "@/components/site/services";
 import { Showcase } from "@/components/site/showcase";
-import { Skills } from "@/components/site/skills";
+import { REMOVED_SKILLS, Skills } from "@/components/site/skills";
 import { Stats } from "@/components/site/stats";
 import { getPortfolio } from "@/lib/api";
 import type { SectionMeta } from "@/lib/types";
@@ -66,6 +66,13 @@ export default async function Page() {
   // navbar, dock, mobile nav, footer and the command palette in one place.
   const nav = data.navigation;
 
+  // Technologies stat must match the visible Tech Stack total, so count the
+  // same filtered skills list the Skills section shows.
+  const technologiesCount = data.skills
+    .flatMap((group) => group.skills)
+    .filter((skill) => !REMOVED_SKILLS.has(skill.name.toLowerCase().trim()))
+    .length;
+
   const hasJourney = show("journey");
   const hasEducation = show("education");
 
@@ -85,7 +92,7 @@ export default async function Page() {
 
       {show("stats") ? (
         <section className="mb-16">
-          <Stats statistics={data.statistics} section={meta("stats")} index={at("stats")} />
+          <Stats statistics={data.statistics} technologiesCount={technologiesCount} section={meta("stats")} index={at("stats")} />
         </section>
       ) : null}
 

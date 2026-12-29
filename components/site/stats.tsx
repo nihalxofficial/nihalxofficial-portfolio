@@ -71,20 +71,23 @@ function MetricBar({ filled = 8, total = 10 }: { filled?: number; total?: number
 /* ─── Stats Main Component ────────────────────────────────────────────── */
 export function Stats({
   statistics,
+  technologiesCount,
   section,
   index,
 }: {
   statistics: Statistic[];
+  technologiesCount: number;
   section?: SectionMeta;
   index: number;
 }) {
-  // Add real non-fake stat card (16 Technologies & Tools, after owner removed 8) placed BEFORE "Learning Never Stops"
+  // Add real non-fake stat card (Technologies & Tools, counted from the
+  // visible skills list) placed BEFORE "Learning Never Stops"
   const enhancedStats = useMemo(() => {
     const list = [...statistics];
 
     const techStat: Statistic = {
       _id: "stat-tech-stack",
-      value: "16",
+      value: String(technologiesCount),
       label: "Technologies & Tools",
       description: "Modern languages, frameworks & databases",
       icon: "Cpu",
@@ -108,7 +111,7 @@ export function Stats({
     }
 
     return list;
-  }, [statistics]);
+  }, [statistics, technologiesCount]);
 
   if (enhancedStats.length === 0) return null;
 
