@@ -174,6 +174,9 @@ export function Contact({
   const session = [
     { cmd: "ping creative_ideas",     out: "Pinging ideas… latency < 20ms" },
     { cmd: "whoami",                  out: contact.availability || "full-stack developer" },
+    { cmd: "cat stack.txt",           out: "Next.js · TypeScript · Express · MongoDB · PostgreSQL" },
+    { cmd: "check-timezone",          out: "GMT+6 (Bangladesh) · avg reply < 24h" },
+    { cmd: "cat collaboration.json",  out: "remote · freelance · product builds · API design" },
     { cmd: "./start-conversation.sh", out: "Building something awesome together!" },
   ];
 
