@@ -21,7 +21,7 @@ const SUGGESTIONS = [
 const GREETING: Message = {
   role: "assistant",
   content:
-    "👋 Greetings! I'm Nihal's Agentic AI Assistant.\n\nI have live telemetry access to Nihal's full-stack architecture, production projects (RentEase, Mentora, SunCart, etc.), verified skills, and work availability.\n\nAsk me anything about his engineering capabilities or click any prompt below to get started!",
+    "Hi! I'm Nihal's AI Assistant.\n\nAsk me anything about his stack, production projects (Sparq, RentEase, Mentora, SunCart, etc.), skills, or availability — or pick a prompt below.",
 };
 
 /**
@@ -236,20 +236,20 @@ export function ChatWidget() {
       {/* ── Chat Window Dialog ── */}
       <div
         style={{ position: "fixed" }}
+        data-lenis-prevent
         className={cn(
-          "fixed inset-x-3 md:inset-auto md:right-6 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] md:bottom-24 z-[75] md:w-[26rem] max-h-[min(34rem,calc(100dvh-130px))] flex flex-col origin-bottom-right overflow-hidden rounded-2xl hud !border-white/15 bg-[#03050f]/95 shadow-[0_20px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl transition-all duration-300",
+          "fixed inset-x-3 md:inset-auto md:right-6 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] md:bottom-24 z-[85] md:w-[25rem] max-h-[min(32rem,calc(100dvh-11.5rem))] flex flex-col origin-bottom-right overflow-hidden rounded-2xl hud !border-white/15 bg-[#050816]/98 shadow-[0_24px_60px_rgba(0,0,0,0.85)] transition-[transform,opacity] duration-200",
           isOpen
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-            : "pointer-events-none translate-y-4 scale-95 opacity-0",
+            : "pointer-events-none translate-y-3 scale-95 opacity-0",
         )}
         role="dialog"
         aria-label="Agentic AI assistant"
         aria-hidden={!isOpen}
       >
         {/* Terminal Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 bg-white/[0.02]">
+        <div className="shrink-0 flex items-center justify-between border-b border-white/10 px-4 py-3 bg-white/[0.03]">
           <div className="flex items-center gap-2.5 min-w-0">
-            {/* Mac chrome buttons */}
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
@@ -261,7 +261,7 @@ export function ChatWidget() {
                 ai-agent.sh
               </p>
               <p className="font-mono flex items-center gap-1.5 text-[9.5px] uppercase tracking-widest text-slate-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 {streaming ? "streaming telemetry…" : "agentic ai · ready"}
               </p>
             </div>
@@ -269,20 +269,21 @@ export function ChatWidget() {
           <button
             type="button"
             onClick={closeChat}
-            className="text-slate-500 hover:text-white p-1 rounded transition-colors cursor-pointer"
+            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors cursor-pointer shrink-0"
             aria-label="Close assistant"
           >
             <X size={15} />
           </button>
         </div>
 
-        {/* Messages Body */}
-        <div className="relative">
+        {/* Messages Body (flex-1 min-h-0 guarantees smooth inner scrolling & zero overlap) */}
+        <div className="relative flex-1 min-h-0 flex flex-col">
           <div
             ref={scrollRef}
             onScroll={trackScroll}
+            onWheel={(e) => e.stopPropagation()}
             data-lenis-prevent
-            className="thin-scroll h-[min(23rem,50vh)] min-h-[12rem] space-y-3 overflow-y-auto overscroll-contain p-4"
+            className="thin-scroll flex-1 min-h-[10rem] space-y-3 overflow-y-auto overscroll-contain p-3.5"
           >
             {messages.map((message, index) => (
               <div
@@ -294,10 +295,10 @@ export function ChatWidget() {
               >
                 <div
                   className={cn(
-                    "max-w-[88%] whitespace-pre-wrap break-words rounded-xl px-3.5 py-2.5 text-[12px] leading-relaxed font-mono",
+                    "max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-3.5 py-2.5 text-[12px] leading-relaxed font-mono",
                     message.role === "user"
-                      ? "hud !border-acc/40 bg-acc/15 text-white glow-sm"
-                      : "hud !border-white/10 bg-white/[0.03] text-slate-200",
+                      ? "hud !border-acc/40 bg-acc/15 text-white"
+                      : "rounded-xl border border-white/10 bg-white/[0.04] text-slate-200",
                   )}
                 >
                   {message.role === "assistant" && (
@@ -317,7 +318,7 @@ export function ChatWidget() {
             <button
               type="button"
               onClick={jumpToLatest}
-              className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full hud !border-acc/40 bg-[#03050f]/90 px-3 py-1 font-mono text-[10.5px] text-acc shadow-lg backdrop-blur hover:glow-sm transition-transform hover:-translate-y-0.5 cursor-pointer"
+              className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full border border-acc/40 bg-[#050816]/95 px-3 py-1 font-mono text-[10.5px] text-acc shadow-lg transition-colors hover:border-acc cursor-pointer"
             >
               <ArrowDown size={12} />
               Jump to latest
@@ -327,20 +328,20 @@ export function ChatWidget() {
 
         {/* Error notice */}
         {error ? (
-          <p className="mx-4 mb-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 font-mono text-[11px] text-red-400">
+          <p className="shrink-0 mx-3.5 mb-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 font-mono text-[11px] text-red-400">
             {error}
           </p>
         ) : null}
 
         {/* Quick Suggestion Chips */}
         {messages.length <= 1 ? (
-          <div className="flex flex-wrap gap-1.5 px-4 pb-2">
+          <div className="shrink-0 flex flex-wrap gap-1.5 px-3.5 pb-2.5 pt-1 border-t border-white/5">
             {SUGGESTIONS.map((suggestion) => (
               <button
                 key={suggestion}
                 type="button"
                 onClick={() => void send(suggestion)}
-                className="chip !text-[11px] !py-1 text-slate-300 hover:text-acc hover:border-acc/60 transition-colors cursor-pointer"
+                className="chip !text-[10.5px] !py-1 !px-2.5 text-slate-300 hover:text-acc hover:border-acc/60 transition-colors cursor-pointer text-left"
               >
                 {suggestion}
               </button>
@@ -354,7 +355,7 @@ export function ChatWidget() {
             event.preventDefault();
             void send(input);
           }}
-          className="flex items-center gap-2 border-t border-white/10 p-3 bg-white/[0.01]"
+          className="shrink-0 flex items-center gap-2 border-t border-white/10 p-3 bg-white/[0.02]"
         >
           <span className="font-mono text-acc text-xs pl-1 font-bold">{">"}</span>
           <input
@@ -363,7 +364,7 @@ export function ChatWidget() {
             onChange={(event) => setInput(event.target.value)}
             placeholder="Ask AI agent about Nihal..."
             aria-label="Message prompt"
-            className="h-9 min-w-0 flex-1 rounded-xl hud !border-white/10 bg-transparent px-3 font-mono text-xs text-slate-100 outline-none placeholder:text-slate-500 focus:border-acc/60"
+            className="h-9 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0a1228] px-3 font-mono text-xs text-slate-100 outline-none placeholder:text-slate-500 focus:border-acc/60"
           />
           <button
             type="submit"
