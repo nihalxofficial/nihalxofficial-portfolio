@@ -174,9 +174,7 @@ export function Contact({
   const session = [
     { cmd: "ping creative_ideas",     out: "Pinging ideas… latency < 20ms" },
     { cmd: "whoami",                  out: contact.availability || "full-stack developer" },
-    { cmd: "cat stack.txt",           out: "Next.js · TypeScript · Express · MongoDB · PostgreSQL" },
     { cmd: "check-timezone",          out: "GMT+6 (Bangladesh) · avg reply < 24h" },
-    { cmd: "cat collaboration.json",  out: "remote · freelance · product builds · API design" },
     { cmd: "./start-conversation.sh", out: "Building something awesome together!" },
   ];
 
@@ -500,60 +498,34 @@ export function Contact({
               </div>
             </Reveal>
           )}
-          {/* Availability & Social Matrix (Integrated & Balanced) */}
+          {/* Availability & Engagement */}
           <Reveal delay={140}>
-            <div className="hud !rounded-2xl p-5 border border-white/10 hover:border-acc/40 transition-colors space-y-4">
-              <div>
-                <div className="font-mono text-[10.5px] text-acc uppercase tracking-widest mb-2">
-                  {"// availability & engagement"}
-                </div>
-                <div className="flex items-center gap-2 text-xs sm:text-sm text-white">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  <span>{contact.availability || "Open for freelance & full-time roles"}</span>
-                </div>
-                <div className="mt-3.5 space-y-2.5">
-                  {[
-                    ["Response Time", 95, "< 24 Hours"],
-                    ["Contract Capacity", 65, "2 Slots Open"],
-                  ].map(([label, v, tag]) => (
-                    <div key={label as string}>
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-400">{label}</span>
-                        <span className="font-mono text-acc font-semibold">{tag}</span>
-                      </div>
-                      <AnimatedProgressBar
-                        value={v as number}
-                        className="mt-1 h-1.5 bg-white/10"
-                        barClassName="bg-grad shadow-[0_0_8px_var(--acc)]"
-                      />
-                    </div>
-                  ))}
-                </div>
+            <div className="hud !rounded-2xl p-5 border border-white/10 hover:border-acc/40 transition-colors">
+              <div className="font-mono text-[10.5px] text-acc uppercase tracking-widest mb-2">
+                {"// availability & engagement"}
               </div>
-
-              {/* Social Matrix */}
-              {socials.length > 0 && (
-                <div className="pt-3 border-t border-white/5">
-                  <div className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2.5">
-                    {"// connect across network"}
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-white">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                <span>{contact.availability || "Open for freelance & full-time roles"}</span>
+              </div>
+              <div className="mt-3.5 space-y-2.5">
+                {[
+                  ["Response Time", 95, "< 24 Hours"],
+                  ["Contract Capacity", 65, "2 Slots Open"],
+                ].map(([label, v, tag]) => (
+                  <div key={label as string}>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-slate-400">{label}</span>
+                      <span className="font-mono text-acc font-semibold">{tag}</span>
+                    </div>
+                    <AnimatedProgressBar
+                      value={v as number}
+                      className="mt-1 h-1.5 bg-white/10"
+                      barClassName="bg-grad shadow-[0_0_8px_var(--acc)]"
+                    />
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {socials.map((link) => (
-                      <a
-                        key={link.platform}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={link.platform}
-                        title={link.platform}
-                        className="h-9 w-9 rounded-xl border border-white/10 grid place-items-center text-slate-300 hover:text-acc hover:border-acc/60 hover:-translate-y-0.5 hover:glow-sm transition"
-                      >
-                        <Icon name={link.icon || link.platform} className="h-4 w-4" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
+                ))}
+              </div>
             </div>
           </Reveal>
 
