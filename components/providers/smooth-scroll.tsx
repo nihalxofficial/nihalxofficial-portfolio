@@ -106,15 +106,15 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     const lenis = new Lenis({
       ...(stage ? { wrapper: stage, content, eventsTarget: stage } : {}),
-      lerp: 0.085,
+      lerp: 0.1,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1.0,
       touchMultiplier: 1.0,
       syncTouch: false,
       infinite: false,
-      autoRaf: false,
+      autoRaf: true,
       anchors: false,
       prevent: (node: HTMLElement) =>
         node.hasAttribute("data-lenis-prevent") ||
@@ -125,14 +125,6 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     setLenisInstance(lenis);
     (window as unknown as { lenis?: Lenis }).lenis = lenis;
 
-    // Single crisp rAF loop
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
     // Keep Lenis bounds accurate when dynamic content/images load
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
@@ -142,7 +134,6 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     }
 
     return () => {
-      cancelAnimationFrame(rafId);
       if (ro) ro.disconnect();
       lenis.destroy();
       if (stage) stage.style.scrollBehavior = prevBehavior;
