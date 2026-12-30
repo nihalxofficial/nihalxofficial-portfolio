@@ -407,12 +407,12 @@ export function JourneySection({
         </div>
 
         {/* Sidepanels */}
-        <div className="space-y-5">
+        <div className="space-y-5 xl:sticky xl:top-6">
           {/* Repo stats */}
           <div className="hud p-5">
             <div className="font-mono text-[11px] text-acc uppercase tracking-widest mb-3">{"// repo stats"}</div>
             {[
-              ["Timeline entries", experience.length + education.length],
+              ["Timeline entries", experience.length + cleanEducation.length],
               ["Branches",         branches],
               ["Years coding",     "2+"],
               ["Merge conflicts",  "resolved ✓"],
@@ -440,6 +440,36 @@ export function JourneySection({
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Current Focus */}
+          <div className="hud p-5">
+            <div className="font-mono text-[11px] text-acc uppercase tracking-widest mb-3">{"// current focus"}</div>
+            <ul className="space-y-2 text-xs text-slate-300 font-mono">
+              {[
+                "Full-Stack Next.js & Express apps",
+                "System design & DSA fundamentals",
+                "Mobile apps with React Native",
+                "Payment & JWT auth workflows",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span className="text-acc shrink-0 mt-0.5">▹</span>
+                  <span className="leading-snug">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Availability / Status */}
+          <div className="hud p-5">
+            <div className="font-mono text-[11px] text-acc uppercase tracking-widest mb-2.5">{"// status"}</div>
+            <div className="flex items-center gap-2 text-sm text-white font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+              Open to remote & freelance roles
+            </div>
+            <p className="mt-2 text-xs text-slate-400 leading-relaxed">
+              Based in Bangladesh (GMT+6). Available for full-stack product builds, API architecture, and long-term collaboration.
+            </p>
           </div>
         </div>
       </div>

@@ -2,9 +2,9 @@
 
 import {
   BookOpen,
-  Briefcase,
   Cpu,
   FolderKanban,
+  GitBranch,
   GraduationCap,
   Home,
   Layers,
@@ -27,7 +27,7 @@ const ICON_BY_KEY: Record<string, LucideIcon> = {
   skills:       Wrench,
   projects:     FolderKanban,
   showcase:     Rocket,
-  journey:      Briefcase,
+  journey:      GitBranch,
   education:    GraduationCap,
   testimonials: Star,
   blog:         BookOpen,
