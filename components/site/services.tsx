@@ -5,21 +5,13 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ChevronRight,
-  Cpu,
-  Layers,
-  Radio,
-  Rocket,
-  Search,
   ShieldCheck,
-  Sparkles,
   Terminal,
-  Zap,
 } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
-import { Reveal } from "@/components/ui/reveal";
 import type { SectionMeta, Service } from "@/lib/types";
 
-/* ── Rich Metadata for all 9 Engineering Services ───────────────────────── */
+/* ── Rich Metadata for the 6 Core Engineering Services ───────────────────── */
 interface EnhancedServiceMeta {
   code: string;
   category: "Full-Stack & Frontend" | "Backend & Systems" | "DevOps & Security";
@@ -29,11 +21,17 @@ interface EnhancedServiceMeta {
   deliverables: string[];
 }
 
+const REMOVED_SERVICE_TITLES = new Set([
+  "performance tuning",
+  "responsive interfaces",
+  "real-time systems & event streaming",
+]);
+
 const SERVICE_META_BY_TITLE: Record<string, EnhancedServiceMeta> = {
   "full-stack development": {
     code: "PROTOCOL_01",
     category: "Full-Stack & Frontend",
-    tags: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS"],
+    tags: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS"],
     metric: "95+ Score",
     metricLabel: "Lighthouse Vitals",
     deliverables: [
@@ -66,32 +64,8 @@ const SERVICE_META_BY_TITLE: Record<string, EnhancedServiceMeta> = {
       "Aggregation pipelines with data migration scripts",
     ],
   },
-  "performance tuning": {
-    code: "PROTOCOL_04",
-    category: "Full-Stack & Frontend",
-    tags: ["Bundle Splitting", "Edge CDN", "Image Pipeline", "SEO"],
-    metric: "Sub-100ms",
-    metricLabel: "First Paint",
-    deliverables: [
-      "Dynamic code chunking & font optimization",
-      "Server-side caching & revalidation strategy",
-      "Zero Cumulative Layout Shift (CLS) guarantee",
-    ],
-  },
-  "responsive interfaces": {
-    code: "PROTOCOL_05",
-    category: "Full-Stack & Frontend",
-    tags: ["Mobile First", "WCAG 2.1 AA", "Framer Motion", "Dark Mode"],
-    metric: "100%",
-    metricLabel: "Mobile Ready",
-    deliverables: [
-      "Pixel-perfect layouts across mobile, tablet & 4K",
-      "Semantic HTML & keyboard navigation accessibility",
-      "Smooth micro-interactions & hardware-accelerated animations",
-    ],
-  },
   "docker & deployment": {
-    code: "PROTOCOL_06",
+    code: "PROTOCOL_04",
     category: "DevOps & Security",
     tags: ["Multi-Stage Builds", "Docker Compose", "Health Checks", "Networks"],
     metric: "Slim Image",
@@ -102,21 +76,8 @@ const SERVICE_META_BY_TITLE: Record<string, EnhancedServiceMeta> = {
       "CI-friendly reproducible deployment configs",
     ],
   },
-  // ── 3 NEW SERVICES ────────────────────────────────────────────────────────
-  "real-time systems & event streaming": {
-    code: "PROTOCOL_07",
-    category: "Backend & Systems",
-    tags: ["Socket.IO", "Redis Pub/Sub", "Presence Sync", "Room Engine"],
-    metric: "< 30ms",
-    metricLabel: "Broadcast",
-    deliverables: [
-      "Low-latency duplex WebSocket message channels",
-      "Presence detection, live room state & heartbeat",
-      "Horizontal scale with Redis pub/sub backplane",
-    ],
-  },
   "ci/cd pipelines & cloud automation": {
-    code: "PROTOCOL_08",
+    code: "PROTOCOL_05",
     category: "DevOps & Security",
     tags: ["GitHub Actions", "Vercel / Render", "Zero Downtime", "Secrets Vault"],
     metric: "99.9%",
@@ -128,7 +89,7 @@ const SERVICE_META_BY_TITLE: Record<string, EnhancedServiceMeta> = {
     ],
   },
   "security hardening & auth architecture": {
-    code: "PROTOCOL_09",
+    code: "PROTOCOL_06",
     category: "DevOps & Security",
     tags: ["OAuth2 / JWT", "OWASP Shield", "CORS & Helmet", "Audit Logs"],
     metric: "A+ Rating",
@@ -141,7 +102,7 @@ const SERVICE_META_BY_TITLE: Record<string, EnhancedServiceMeta> = {
   },
 };
 
-/* ── 9 Canonical Default Services ───────────────────────────────────────── */
+/* ── 6 Canonical Default Services ───────────────────────────────────────── */
 const CANONICAL_SERVICES: Service[] = [
   {
     _id: "srv-fullstack",
@@ -171,40 +132,12 @@ const CANONICAL_SERVICES: Service[] = [
     isVisible: true,
   },
   {
-    _id: "srv-perf",
-    title: "Performance Tuning",
-    description:
-      "Core Web Vitals optimization, bundle tree-shaking, caching tiers, Edge CDNs and image pipeline compression to keep interfaces blisteringly fast.",
-    icon: "Gauge",
-    order: 4,
-    isVisible: true,
-  },
-  {
-    _id: "srv-ui",
-    title: "Responsive Interfaces",
-    description:
-      "Mobile-first, touch-friendly layouts with a unified cyber HUD design system that feels native across desktop, tablet and phone screens.",
-    icon: "Smartphone",
-    order: 5,
-    isVisible: true,
-  },
-  {
     _id: "srv-docker",
     title: "Docker & Deployment",
     description:
       "Production multi-stage Docker containerization, compose orchestration, environment segregation and cloud-ready infrastructure configs.",
     icon: "Container",
-    order: 6,
-    isVisible: true,
-  },
-  // ── 3 NEW SERVICES ──
-  {
-    _id: "srv-realtime",
-    title: "Real-Time Systems & Event Streaming",
-    description:
-      "Bi-directional event streaming, collaborative live UI synchronization, WebSocket rooms, presence indicators and low-latency pub/sub pipelines.",
-    icon: "Zap",
-    order: 7,
+    order: 4,
     isVisible: true,
   },
   {
@@ -213,7 +146,7 @@ const CANONICAL_SERVICES: Service[] = [
     description:
       "Automated GitHub Actions workflows, multi-stage test gates, container registry pushes, environment secrets management and zero-downtime releases.",
     icon: "Rocket",
-    order: 8,
+    order: 5,
     isVisible: true,
   },
   {
@@ -222,29 +155,30 @@ const CANONICAL_SERVICES: Service[] = [
     description:
       "Defensive web engineering with JWT/OAuth2 RBAC, OWASP vulnerability mitigations, cryptographic salting, sanitization and tamper-proof audit trails.",
     icon: "ShieldCheck",
-    order: 9,
+    order: 6,
     isVisible: true,
   },
 ];
 
-function resolveMeta(title: string, index: number): EnhancedServiceMeta {
+function resolveMeta(title: string, position: number): EnhancedServiceMeta {
   const norm = title.toLowerCase().trim();
+  const code = `PROTOCOL_${String(position + 1).padStart(2, "0")}`;
+
   const direct = SERVICE_META_BY_TITLE[norm];
-  if (direct) return direct;
+  if (direct) return { ...direct, code };
 
   for (const [key, meta] of Object.entries(SERVICE_META_BY_TITLE)) {
-    if (norm.includes(key) || key.includes(norm)) return meta;
+    if (norm.includes(key) || key.includes(norm)) return { ...meta, code };
   }
 
-  // Fallback defaults
   const categories: EnhancedServiceMeta["category"][] = [
     "Full-Stack & Frontend",
     "Backend & Systems",
     "DevOps & Security",
   ];
   return {
-    code: `PROTOCOL_${String(index + 1).padStart(2, "0")}`,
-    category: categories[index % 3],
+    code,
+    category: categories[position % 3],
     tags: ["TypeScript", "Modern Web", "Production"],
     metric: "High SLA",
     metricLabel: "Standard",
@@ -259,45 +193,26 @@ function resolveMeta(title: string, index: number): EnhancedServiceMeta {
 export function Services({
   services = [],
   section,
-  index,
 }: {
   services: Service[];
   section?: SectionMeta;
   index: number;
 }) {
-  // Merge DB services with the 3 new services to ensure all 9 are always rendered
-  const mergedServices = useMemo(() => {
-    const list = [...services];
+  // Keep only the 6 active capabilities (excludes removed #4, #5, #7 even if present in DB)
+  const visibleServices = useMemo(() => {
+    const list = services.filter(
+      (s) => !REMOVED_SERVICE_TITLES.has(s.title.toLowerCase().trim())
+    );
     for (const canonical of CANONICAL_SERVICES) {
       const exists = list.some(
         (s) => s.title.toLowerCase().trim() === canonical.title.toLowerCase().trim()
       );
-      if (!exists) {
-        list.push(canonical);
-      }
+      if (!exists) list.push(canonical);
     }
-    return list.sort((a, b) => a.order - b.order);
+    return list.sort((a, b) => a.order - b.order).slice(0, 6);
   }, [services]);
 
-  const [activeCategory, setActiveCategory] = useState<string>("ALL");
-  const [search, setSearch] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  const categories = ["ALL", "Full-Stack & Frontend", "Backend & Systems", "DevOps & Security"];
-
-  const filtered = useMemo(() => {
-    return mergedServices.filter((srv, i) => {
-      const meta = resolveMeta(srv.title, i);
-      const matchesCat = activeCategory === "ALL" || meta.category === activeCategory;
-      const q = search.toLowerCase().trim();
-      const matchesQuery =
-        !q ||
-        srv.title.toLowerCase().includes(q) ||
-        srv.description.toLowerCase().includes(q) ||
-        meta.tags.some((t) => t.toLowerCase().includes(q));
-      return matchesCat && matchesQuery;
-    });
-  }, [mergedServices, activeCategory, search]);
 
   const handleInquire = (serviceTitle: string) => {
     const contactSection = document.getElementById("contact");
@@ -321,8 +236,8 @@ export function Services({
               {"// service protocols & capabilities"}
             </span>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              {mergedServices.length}/{mergedServices.length} PROTOCOLS ONLINE
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              {visibleServices.length}/{visibleServices.length} PROTOCOLS ONLINE
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
@@ -353,54 +268,16 @@ export function Services({
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        {/* Category Chips */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {categories.map((cat) => {
-            const count =
-              cat === "ALL"
-                ? mergedServices.length
-                : mergedServices.filter((s, idx) => resolveMeta(s.title, idx).category === cat)
-                    .length;
-            const active = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`chip text-xs transition cursor-pointer ${
-                  active ? "on !border-acc text-acc bg-acc/10" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                {cat === "ALL" ? "All Capabilities" : cat}
-                <span className="ml-1.5 opacity-60 font-mono text-[10px]">{count}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Live Filter Input */}
-        <div className="flex items-center gap-2 hud !rounded-lg px-3 py-1.5 w-full sm:w-60">
-          <Search size={13} className="text-slate-500 shrink-0" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="filter capabilities…"
-            className="bg-transparent outline-none text-xs w-full placeholder:text-slate-600 font-mono"
-          />
-        </div>
-      </div>
-
-      {/* 9 Service HUD Cards Grid */}
+      {/* 6 Service HUD Cards Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((service, position) => {
+        {visibleServices.map((service, position) => {
           const meta = resolveMeta(service.title, position);
           const isExpanded = expandedId === service._id;
 
           return (
             <div
               key={service._id}
-              className={`hud hud-hover group relative flex flex-col justify-between overflow-hidden p-5 transition-all duration-300 ${
+              className={`hud hud-hover group relative flex flex-col justify-between overflow-hidden p-5 transition-colors duration-200 ${
                 isExpanded ? "!border-acc glow-sm" : ""
               }`}
             >
@@ -428,7 +305,7 @@ export function Services({
 
                 {/* Icon + Title */}
                 <div className="flex items-start gap-3.5 mb-3">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-acc/30 bg-[#070d30] text-acc shadow-[0_0_15px_rgba(0,255,200,0.12)] group-hover:scale-105 group-hover:shadow-[0_0_20px_var(--acc)] group-hover:border-acc transition-all">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-acc/30 bg-[#070d30] text-acc transition-colors group-hover:border-acc">
                     <Icon name={service.icon} className="h-6 w-6" />
                   </span>
                   <div className="min-w-0">
@@ -489,7 +366,7 @@ export function Services({
 
                 <button
                   onClick={() => handleInquire(service.title)}
-                  className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-acc hover:text-white px-2.5 py-1 rounded bg-acc/10 hover:bg-acc/20 border border-acc/30 hover:border-acc cursor-pointer transition-all whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-acc hover:text-white px-2.5 py-1 rounded bg-acc/10 hover:bg-acc/20 border border-acc/30 hover:border-acc cursor-pointer transition-colors whitespace-nowrap"
                   title={`Inquire about ${service.title}`}
                 >
                   <span>Request Protocol</span>
@@ -500,14 +377,6 @@ export function Services({
           );
         })}
       </div>
-
-      {/* Empty Filter State */}
-      {filtered.length === 0 && (
-        <div className="hud p-12 text-center text-slate-500 font-mono text-sm mt-4">
-          <Terminal size={24} className="mx-auto mb-2 text-slate-600" />
-          {`$ grep "${search}" services.protocol → zero matching capabilities.`}
-        </div>
-      )}
 
       {/* Bottom Capability Guarantee Callout */}
       <div className="mt-8 hud !rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-acc/5 via-transparent to-acc2/5 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
