@@ -382,14 +382,17 @@ export function JourneySection({
       const progressed = triggerY - (rect.top + 16);
       const ratio = Math.max(0, Math.min(1, progressed / total));
 
-      line.style.transform = `scaleY(${ratio.toFixed(4)})`;
+      // Anchor at bottom: starts fully highlighted, drains top→bottom when scrolling down,
+      // and refills bottom→top when scrolling back up.
+      const remaining = 1 - ratio;
+      line.style.transform = `scaleY(${remaining.toFixed(4)})`;
 
       const nodes = container.querySelectorAll<HTMLElement>("[data-timeline-node]");
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
         const nr = node.getBoundingClientRect();
         const nodeCenterY = nr.top + nr.height * 0.5;
-        const active = nodeCenterY <= triggerY;
+        const active = nodeCenterY >= triggerY;
         const nextVal = active ? "true" : "false";
         if (node.dataset.active !== nextVal) {
           node.dataset.active = nextVal;
@@ -460,10 +463,10 @@ export function JourneySection({
           <div ref={timelineRef} className="relative space-y-5">
             {/* Base dim rail */}
             <div className="absolute left-[19px] top-4 bottom-4 w-[2px] bg-white/10 rounded-full" />
-            {/* Scroll-linked glowing progress line */}
+            {/* Scroll-linked glowing progress line (bottom-anchored) */}
             <div
               ref={progressLineRef}
-              style={{ transform: "scaleY(0)", transformOrigin: "top" }}
+              style={{ transform: "scaleY(1)", transformOrigin: "bottom" }}
               className="absolute left-[19px] top-4 bottom-4 w-[2px] rounded-full bg-gradient-to-b from-acc via-acc2 to-acc shadow-[0_0_12px_var(--acc)] will-change-transform"
             />
 
