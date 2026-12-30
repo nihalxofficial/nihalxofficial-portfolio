@@ -67,7 +67,7 @@ const SERVICE_META_BY_TITLE: Record<string, EnhancedServiceMeta> = {
   "docker & deployment": {
     code: "PROTOCOL_04",
     category: "DevOps & Security",
-    tags: ["Multi-Stage Builds", "Docker Compose", "Health Checks", "Networks"],
+    tags: ["Multi-Stage Builds", "Docker Compose", "Health Checks"],
     metric: "Slim Image",
     metricLabel: "Container Size",
     deliverables: [
@@ -79,7 +79,7 @@ const SERVICE_META_BY_TITLE: Record<string, EnhancedServiceMeta> = {
   "ci/cd pipelines & cloud automation": {
     code: "PROTOCOL_05",
     category: "DevOps & Security",
-    tags: ["GitHub Actions", "Vercel / Render", "Zero Downtime", "Secrets Vault"],
+    tags: ["GitHub Actions", "Zero Downtime", "Secrets Vault"],
     metric: "99.9%",
     metricLabel: "Pipeline SLA",
     deliverables: [
@@ -91,7 +91,7 @@ const SERVICE_META_BY_TITLE: Record<string, EnhancedServiceMeta> = {
   "security hardening & auth architecture": {
     code: "PROTOCOL_06",
     category: "DevOps & Security",
-    tags: ["OAuth2 / JWT", "OWASP Shield", "CORS & Helmet", "Audit Logs"],
+    tags: ["OAuth2 / JWT", "CORS & Helmet", "Audit Logs"],
     metric: "A+ Rating",
     metricLabel: "Security Posture",
     deliverables: [
