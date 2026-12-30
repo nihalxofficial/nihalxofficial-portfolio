@@ -164,9 +164,22 @@ export function SiteBackground({ accent, secondaryAccent }: SiteBackgroundProps)
       pointerActive = false;
     };
 
+    const CONTENT_SELECTOR =
+      ".hud, .panel, .panel-alt, header, aside, nav, footer, button, a, input, textarea, select, label, img, video, svg, pre, code, h1, h2, h3, h4, h5, h6, p, li, [role='dialog'], [role='menu'], [role='button'], [data-no-bg-fx]";
+
+    const isOverBackground = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return true;
+      return !target.closest(CONTENT_SELECTOR);
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       // Ignore touch drags so mobile scrolling never leaves a stuck dot
       if (e.pointerType === "touch") return;
+      // Only connect dots to cursor when hovering open background space
+      if (!isOverBackground(e.target)) {
+        releasePointer();
+        return;
+      }
       targetX = e.clientX;
       targetY = e.clientY;
       lastMoveTime = performance.now();
