@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Briefcase, ChevronDown, Copy, Flag, GitBranch,
   GitCommitHorizontal, GraduationCap, MapPin,
@@ -176,23 +176,19 @@ function CommitCard({
   const range     = period(entry);
   const hash      = shortHash(entry._id);
   const branch    = entry.employmentType || "employment";
-
-  // Derive icon type from employment type text
-  const typeMeta = TYPE_META.work; // all experience entries are work type
+  const typeMeta  = TYPE_META.work;
 
   return (
     <div
       className="relative pl-14 sm:pl-16 rise"
       style={{ animationDelay: `${index * 90}ms` }}
     >
-      {/* Timeline node */}
+      {/* Timeline node (lit dynamically by scroll-linked progress line) */}
       <span
-        className="absolute left-0 top-4 w-10 h-10 rounded-full grid place-items-center bg-[#050a26] z-10"
-        style={{
-          border: `2px solid ${typeMeta.color}`,
-          boxShadow: `0 0 16px ${typeMeta.color}`,
-          color: typeMeta.color,
-        }}
+        data-timeline-node
+        data-active="false"
+        style={{ ["--node-color" as string]: typeMeta.color }}
+        className="timeline-node absolute left-0 top-4 w-10 h-10 rounded-full grid place-items-center bg-[#050a26] z-10"
       >
         <typeMeta.icon size={16} />
       </span>
@@ -234,28 +230,36 @@ function CommitCard({
             </div>
           )}
 
-          {/* Short description as commit message */}
-          {entry.description && (
-            <div className="mt-2 font-mono text-xs text-slate-500">&gt; {entry.description.slice(0, 80)}{entry.description.length > 80 ? "…" : ""}</div>
+          {/* Short preview when collapsed */}
+          {!open && entry.description && (
+            <div className="mt-2 font-mono text-xs text-slate-500">
+              &gt; {entry.description.slice(0, 80)}{entry.description.length > 80 ? "…" : ""}
+            </div>
           )}
         </button>
 
-        {/* Expandable body */}
+        {/* Expandable body: full description + responsibilities + chips */}
         {open && (
-          <div className="fade px-4 sm:px-5 pb-5 border-t border-white/10 pt-4">
+          <div className="fade px-4 sm:px-5 pb-5 border-t border-white/10 pt-4 space-y-3">
+            {entry.description && (
+              <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+                {entry.description}
+              </p>
+            )}
             {entry.responsibilities.length > 0 && (
               <ul className="space-y-2">
                 {entry.responsibilities.map((b) => (
                   <li key={b} className="flex gap-2 text-sm text-slate-300">
-                    <span className="text-emerald-400 font-mono">+</span>{b}
+                    <span className="text-emerald-400 font-mono shrink-0">+</span>
+                    <span>{b}</span>
                   </li>
                 ))}
               </ul>
             )}
             {entry.technologies.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="pt-1 flex flex-wrap gap-2">
                 {entry.technologies.map((s) => (
-                  <span key={s} className="font-mono text-[10px] px-2 py-0.5 rounded bg-acc/10 text-acc border border-acc/20">
+                  <span key={s} className="font-mono text-[10.5px] px-2.5 py-0.5 rounded bg-acc/10 text-acc border border-acc/25">
                     {s}
                   </span>
                 ))}
@@ -277,12 +281,10 @@ function EduCard({ entry, index }: { entry: EducationEntry; index: number }) {
       style={{ animationDelay: `${index * 90}ms` }}
     >
       <span
-        className="absolute left-0 top-4 w-10 h-10 rounded-full grid place-items-center bg-[#050a26] z-10"
-        style={{
-          border: `2px solid var(--acc2)`,
-          boxShadow: `0 0 16px var(--acc2)`,
-          color: "var(--acc2)",
-        }}
+        data-timeline-node
+        data-active="false"
+        style={{ ["--node-color" as string]: "var(--acc2)" }}
+        className="timeline-node absolute left-0 top-4 w-10 h-10 rounded-full grid place-items-center bg-[#050a26] z-10"
       >
         <GraduationCap size={16} />
       </span>
@@ -305,19 +307,29 @@ function EduCard({ entry, index }: { entry: EducationEntry; index: number }) {
               className={`text-acc2 shrink-0 mt-1 transition-transform ${expanded ? "rotate-180" : ""}`}
             />
           </div>
-          {entry.description && (
-            <div className="mt-2 font-mono text-xs text-slate-500">&gt; {entry.description.slice(0, 80)}{entry.description.length > 80 ? "…" : ""}</div>
+          {!expanded && entry.description && (
+            <div className="mt-2 font-mono text-xs text-slate-500">
+              &gt; {entry.description.slice(0, 80)}{entry.description.length > 80 ? "…" : ""}
+            </div>
           )}
         </button>
-        {expanded && entry.highlights.length > 0 && (
-          <div className="fade px-4 sm:px-5 pb-5 border-t border-white/10 pt-4">
-            <ul className="space-y-2">
-              {entry.highlights.map((b) => (
-                <li key={b} className="flex gap-2 text-sm text-slate-300">
-                  <span className="text-emerald-400 font-mono">+</span>{b}
-                </li>
-              ))}
-            </ul>
+        {expanded && (entry.description || entry.highlights.length > 0) && (
+          <div className="fade px-4 sm:px-5 pb-5 border-t border-white/10 pt-4 space-y-3">
+            {entry.description && (
+              <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+                {entry.description}
+              </p>
+            )}
+            {entry.highlights.length > 0 && (
+              <ul className="space-y-2">
+                {entry.highlights.map((b) => (
+                  <li key={b} className="flex gap-2 text-sm text-slate-300">
+                    <span className="text-emerald-400 font-mono shrink-0">+</span>
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>
@@ -347,6 +359,68 @@ export function JourneySection({
   }, [education]);
 
   const [openId, setOpenId] = useState<string>(experience[0]?._id ?? "");
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const progressLineRef = useRef<HTMLDivElement>(null);
+
+  // Smooth scroll-linked timeline progress line & node glow (zero React re-renders!)
+  useEffect(() => {
+    const container = timelineRef.current;
+    const line = progressLineRef.current;
+    if (!container || !line) return;
+
+    const stage = document.getElementById("stage");
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      const rect = container.getBoundingClientRect();
+      const viewH = stage ? stage.clientHeight : window.innerHeight;
+      const stageTop = stage ? stage.getBoundingClientRect().top : 0;
+      // Reading line at ~62% down the viewport
+      const triggerY = stageTop + viewH * 0.62;
+      const total = Math.max(1, rect.height - 32);
+      const progressed = triggerY - (rect.top + 16);
+      const ratio = Math.max(0, Math.min(1, progressed / total));
+
+      line.style.transform = `scaleY(${ratio.toFixed(4)})`;
+
+      const nodes = container.querySelectorAll<HTMLElement>("[data-timeline-node]");
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        const nr = node.getBoundingClientRect();
+        const nodeCenterY = nr.top + nr.height * 0.5;
+        const active = nodeCenterY <= triggerY;
+        const nextVal = active ? "true" : "false";
+        if (node.dataset.active !== nextVal) {
+          node.dataset.active = nextVal;
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    if (stage) stage.addEventListener("scroll", onScroll, { passive: true });
+    else window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(onScroll);
+      ro.observe(container);
+    }
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      if (stage) stage.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [experience.length, cleanEducation.length, openId]);
 
   // Compute unique branches for repo stats
   const branches = new Set(experience.map((e) => e.employmentType || "employment")).size;
@@ -383,9 +457,15 @@ export function JourneySection({
             </button>
           </div>
 
-          <div className="relative space-y-5">
-            {/* Gradient line */}
-            <div className="absolute left-[19px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-acc via-acc2 to-transparent opacity-60" />
+          <div ref={timelineRef} className="relative space-y-5">
+            {/* Base dim rail */}
+            <div className="absolute left-[19px] top-4 bottom-4 w-[2px] bg-white/10 rounded-full" />
+            {/* Scroll-linked glowing progress line */}
+            <div
+              ref={progressLineRef}
+              style={{ transform: "scaleY(0)", transformOrigin: "top" }}
+              className="absolute left-[19px] top-4 bottom-4 w-[2px] rounded-full bg-gradient-to-b from-acc via-acc2 to-acc shadow-[0_0_12px_var(--acc)] will-change-transform"
+            />
 
             {/* Work experience entries */}
             {experience.map((entry, i) => (
@@ -449,8 +529,8 @@ export function JourneySection({
               {[
                 "Full-Stack Next.js & Express apps",
                 "System design & DSA fundamentals",
-                "Mobile apps with React Native",
-                "Payment & JWT auth workflows",
+                "Server & Database Management",
+                "Cross-Platform Apps Development",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <span className="text-acc shrink-0 mt-0.5">▹</span>
