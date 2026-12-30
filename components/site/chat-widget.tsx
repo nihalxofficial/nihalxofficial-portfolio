@@ -187,7 +187,7 @@ export function ChatWidget() {
         <div
           onClick={toggleChat}
           style={{ position: "fixed" }}
-          className="fixed right-[4.25rem] md:right-20 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-10 [@media(max-height:540px)]:hidden z-[69] w-max max-w-[calc(100vw-6rem)] sm:max-w-xs flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl hud !border-acc/40 bg-[#03050f]/95 text-slate-100 shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-xl glow-sm cursor-pointer hover:border-acc hover:glow transition-all duration-300 group animate-in fade-in slide-in-from-right-3"
+          className="fixed right-[4.25rem] md:right-20 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-10 [@media(max-height:540px)]:hidden z-[69] w-max max-w-[calc(100vw-6rem)] sm:max-w-xs flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl hud !border-acc/40 !bg-[#02040a] text-slate-100 shadow-[0_12px_36px_rgba(0,0,0,0.85)] cursor-pointer hover:border-acc transition-colors duration-200 group animate-in fade-in slide-in-from-right-3"
         >
           <span className="relative flex h-2.5 w-2.5 shrink-0">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -221,7 +221,7 @@ export function ChatWidget() {
         aria-expanded={isOpen}
         style={{ position: "fixed" }}
         className={cn(
-          "fixed right-4 md:right-6 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-10 z-[70] grid h-11 w-11 sm:h-12 sm:w-12 place-items-center rounded-2xl hud !border-acc/40 bg-[#070c30] text-acc shadow-[0_0_24px_rgba(0,229,255,0.35)] backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:glow active:scale-95 cursor-pointer",
+          "fixed right-4 md:right-6 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-10 z-[70] grid h-11 w-11 sm:h-12 sm:w-12 place-items-center rounded-2xl hud !border-acc/50 !bg-[#02040a] text-acc shadow-[0_0_24px_rgba(0,0,0,0.85)] transition-[transform,border-color,color] duration-200 hover:scale-105 hover:border-acc active:scale-95 cursor-pointer",
           isOpen && "rotate-90 !border-red-400/40 text-red-400 shadow-[0_0_20px_rgba(248,113,113,0.3)]",
         )}
       >
@@ -238,7 +238,7 @@ export function ChatWidget() {
         style={{ position: "fixed" }}
         data-lenis-prevent
         className={cn(
-          "fixed inset-x-3 md:inset-auto md:right-6 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] md:bottom-24 z-[85] md:w-[25rem] max-h-[min(32rem,calc(100dvh-11.5rem))] flex flex-col origin-bottom-right overflow-hidden rounded-2xl hud !border-white/15 bg-[#050816]/98 shadow-[0_24px_60px_rgba(0,0,0,0.85)] transition-[transform,opacity] duration-200",
+          "fixed inset-x-3 md:inset-auto md:right-6 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] md:bottom-24 z-[85] md:w-[25rem] max-h-[min(32rem,calc(100dvh-11.5rem))] flex flex-col origin-bottom-right overflow-hidden rounded-2xl hud !border-white/15 !bg-[#02040a] shadow-[0_24px_70px_rgba(0,0,0,0.95)] transition-[transform,opacity] duration-200",
           isOpen
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none translate-y-3 scale-95 opacity-0",
@@ -248,7 +248,7 @@ export function ChatWidget() {
         aria-hidden={!isOpen}
       >
         {/* Terminal Header */}
-        <div className="shrink-0 flex items-center justify-between border-b border-white/10 px-4 py-3 bg-white/[0.03]">
+        <div className="shrink-0 flex items-center justify-between border-b border-white/10 px-4 py-3 bg-[#050814]">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
@@ -297,8 +297,8 @@ export function ChatWidget() {
                   className={cn(
                     "max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-3.5 py-2.5 text-[12px] leading-relaxed font-mono",
                     message.role === "user"
-                      ? "hud !border-acc/40 bg-acc/15 text-white"
-                      : "rounded-xl border border-white/10 bg-white/[0.04] text-slate-200",
+                      ? "rounded-xl border border-acc/45 bg-acc/20 text-white"
+                      : "rounded-xl border border-white/10 bg-[#080e1f] text-slate-100",
                   )}
                 >
                   {message.role === "assistant" && (
@@ -335,13 +335,13 @@ export function ChatWidget() {
 
         {/* Quick Suggestion Chips */}
         {messages.length <= 1 ? (
-          <div className="shrink-0 flex flex-wrap gap-1.5 px-3.5 pb-2.5 pt-1 border-t border-white/5">
+          <div className="shrink-0 flex flex-wrap gap-1.5 px-3.5 pb-2.5 pt-2 border-t border-white/10 bg-[#030612]">
             {SUGGESTIONS.map((suggestion) => (
               <button
                 key={suggestion}
                 type="button"
                 onClick={() => void send(suggestion)}
-                className="chip !text-[10.5px] !py-1 !px-2.5 text-slate-300 hover:text-acc hover:border-acc/60 transition-colors cursor-pointer text-left"
+                className="chip !text-[10.5px] !py-1 !px-2.5 !bg-[#0a1226] !border-white/15 text-slate-200 hover:text-acc hover:border-acc/60 transition-colors cursor-pointer text-left"
               >
                 {suggestion}
               </button>
@@ -355,7 +355,7 @@ export function ChatWidget() {
             event.preventDefault();
             void send(input);
           }}
-          className="shrink-0 flex items-center gap-2 border-t border-white/10 p-3 bg-white/[0.02]"
+          className="shrink-0 flex items-center gap-2 border-t border-white/10 p-3 bg-[#050814]"
         >
           <span className="font-mono text-acc text-xs pl-1 font-bold">{">"}</span>
           <input
@@ -364,7 +364,7 @@ export function ChatWidget() {
             onChange={(event) => setInput(event.target.value)}
             placeholder="Ask AI agent about Nihal..."
             aria-label="Message prompt"
-            className="h-9 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0a1228] px-3 font-mono text-xs text-slate-100 outline-none placeholder:text-slate-500 focus:border-acc/60"
+            className="h-9 min-w-0 flex-1 rounded-xl border border-white/15 bg-[#091124] px-3 font-mono text-xs text-white outline-none placeholder:text-slate-400 focus:border-acc/60"
           />
           <button
             type="submit"
