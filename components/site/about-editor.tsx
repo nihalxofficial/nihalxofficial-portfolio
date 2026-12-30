@@ -43,9 +43,9 @@ export function AboutEditor({ files }: { files: CodeFile[] }) {
   if (!file) return null;
 
   return (
-    <div className="code-window relative overflow-hidden">
+    <div className="code-window relative overflow-hidden rounded-xl border border-white/12 !bg-[#02040a] shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
       {/* Title bar */}
-      <div className="flex items-center gap-1.5 border-b border-line bg-surface-2/60 px-4 py-2.5">
+      <div className="flex items-center gap-1.5 border-b border-white/10 bg-[#050814] px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
@@ -61,7 +61,7 @@ export function AboutEditor({ files }: { files: CodeFile[] }) {
       <div
         role="tablist"
         aria-label="About source files"
-        className="flex items-stretch gap-1 overflow-x-auto border-b border-line bg-[color-mix(in_oklab,var(--surface-secondary)_60%,transparent)] px-2 scrollbar-none"
+        className="flex items-stretch gap-1 overflow-x-auto border-b border-white/10 bg-[#040712] px-2 scrollbar-none"
       >
         {files.map((candidate, position) => {
           const selected = position === Math.min(active, files.length - 1);
@@ -116,7 +116,7 @@ export function AboutEditor({ files }: { files: CodeFile[] }) {
                 <span className="w-9 shrink-0 select-none pr-3 text-right text-[11px] text-faint/70 tabular-nums">
                   {position + 1}
                 </span>
-                <span className="whitespace-pre text-muted">
+                <span className="whitespace-pre text-slate-200">
                   {line.length === 0 ? " " : null}
                   {line.map((token, index) => (
                     <span key={index} className={token.kind ? TOKEN_CLASS[token.kind] : undefined}>
